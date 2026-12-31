@@ -14,6 +14,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { Tessere, VERDI } from './tessere.js';
 import { caricaModelli, Vicini, riflessi } from './modelli.js';
 import { creaMateriali } from './materiali.js';
@@ -205,12 +206,45 @@ for (const [id, fa, acceso] of [['nebbia-btn', (si, subito) => luce.nebbia(si, s
   b.addEventListener('click', () => { const si = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(si)); fa(si, false); });
   if (acceso) { b.setAttribute('aria-pressed', 'true'); fa(true, true); }
 }
+// ---------- i comandi a schermo: la prima volta che si sceglie un modo compare al centro una scheda coi tasti disegnati, e sparisce al
+// primo movimento. Il pulsante «?» della barra la riapre. Quali modi si sono già visti resta scritto nel browser ----------
+const COMANDI = {
+  alto: { titolo: "Dall'alto", tasti: [[['Trascinare'], 'spostarsi sulla città', 1], [['Tasto destro'], 'ruotare la vista', 1], [['Rotella'], 'avvicinarsi e allontanarsi', 1]],
+    dita: [[['Un dito'], 'spostarsi sulla città'], [['Due dita'], 'ruotare e avvicinarsi']] },
+  drone: { titolo: 'Drone', tasti: [[['W', 'A', 'S', 'D'], 'muoversi'], [['Spazio'], 'salire'], [['Maiusc'], 'scendere'], [['Q', 'E'], 'ruotare'], [['Clic sulla scena'], 'guardare col mouse', 1]],
+    dita: [[['Leva sinistra'], 'muoversi'], [['Leva destra'], 'ruotare e cambiare quota'], [['Trascinare'], 'guardare attorno']], nota: 'Salire e scendere anche con la rotella.' },
+  bici: { titolo: 'In bici', tasti: [[['W'], 'pedalare'], [['A', 'D'], 'sterzare'], [['S'], 'frenare'], [['Maiusc'], 'andare più forte'], [['V'], 'cambiare vista'], [['Clic sulla scena'], 'guardarsi attorno', 1]],
+    dita: [[['Tenere premuto'], 'pedalare'], [['Trascinare di lato'], 'sterzare'], [['Trascinare in basso'], 'frenare']], nota: 'Valgono anche le frecce.' },
+  barca: { titolo: 'In barca', tasti: [[['W'], 'avanzare'], [['A', 'D'], 'virare'], [['S'], 'rallentare e andare indietro'], [['Maiusc'], 'dare più motore'], [['V'], 'cambiare vista']],
+    dita: [[['Tenere premuto'], 'avanzare'], [['Trascinare di lato'], 'virare'], [['Trascinare in basso'], 'rallentare']], nota: 'Valgono anche le frecce. Nei rii stretti la barca si tiene da sola lontana dalle rive.', notaDita: 'Nei rii stretti la barca si tiene da sola lontana dalle rive.' },
+};
+const schedaComandi = $('comandi'), comandiVisti = (() => { try { return new Set(JSON.parse(localStorage.getItem('venezia-comandi') ?? '[]')); } catch { return new Set(); } })(); let tComandi = 0, comandiSu = false;
+function mostraComandi(sempre = false) {
+  if (!sempre && (comandiVisti.has(modo) || par.get('comandi') === 'no')) return false;
+  const c = COMANDI[modo], corpo = $('comandi-corpo'); $('comandi-titolo').textContent = c.titolo; corpo.textContent = '';
+  for (const [nomi, che, gesto] of tocco ? c.dita : c.tasti) { const a = document.createElement('div'); a.className = 'tasti';
+    for (const n of nomi) { const k = document.createElement('kbd'); k.textContent = n; if (tocco || gesto) k.className = 'gesto'; a.append(k); }
+    const b = document.createElement('span'); b.textContent = che; corpo.append(a, b); }
+  schedaComandi.querySelector('p')?.remove(); const nota = tocco ? c.notaDita : c.nota; if (nota) { const n = document.createElement('p'); n.textContent = nota; schedaComandi.append(n); }
+  schedaComandi.hidden = false; requestAnimationFrame(() => schedaComandi.classList.add('su')); comandiSu = true; tComandi = performance.now();
+  if (!comandiVisti.has(modo)) { comandiVisti.add(modo); try { localStorage.setItem('venezia-comandi', JSON.stringify([...comandiVisti])); } catch {} }
+  return true;
+}
+function nascondiComandi(subito = false) { if (!comandiSu || (!subito && performance.now() - tComandi < 900)) return; comandiSu = false; schedaComandi.classList.remove('su'); setTimeout(() => { if (!comandiSu) schedaComandi.hidden = true; }, 400); }
+addEventListener('keydown', e => { if (e.code === 'Escape') nascondiComandi(true); else if (/^(Arrow|Key[WASDQERFV]|Space|Shift|Page)/.test(e.code)) nascondiComandi(); });
+addEventListener('pointerdown', e => { if (comandiSu && e.target instanceof Element && !schedaComandi.contains(e.target) && !e.target.closest('.barra, #stili, .scheda')) nascondiComandi(); });
+tela.addEventListener('wheel', () => nascondiComandi(), { passive: true });
+$('chiudi-comandi').addEventListener('click', () => nascondiComandi(true));
+$('comandi-btn').addEventListener('click', e => { if (comandiSu) nascondiComandi(true); else { mostraComandi(true); guida.classList.add('via'); } e.currentTarget.blur(); });
+
 const guida = $('guida'), tocco = matchMedia('(pointer: coarse)').matches; let tGuida = 0, dentro = false, inBici = false, inBarca = false, inDrone = false, modo = 'alto';
 function mostraGuida() {
   guida.textContent = inDrone ? (tocco ? 'Leva sinistra per muoversi · leva destra per ruotare e cambiare quota · trascinare per guardare' : 'W A S D per muoversi · Spazio sale, Maiusc scende (anche con la rotella) · Q ed E per ruotare · clic sulla scena per guardare')
     : inBici ? (tocco ? 'Tenere premuto per pedalare · trascinare di lato per sterzare · verso il basso per frenare' : 'W per pedalare · A e D per sterzare · S per frenare · Maiusc per andare più forte · clic sulla scena per guardarsi attorno · ' + (bici.prima ? 'V per la vista da dietro' : 'V per la vista dal manubrio'))
     : inBarca ? (telefono ? 'Tenere premuto per avanzare · trascinare di lato per virare · verso il basso per rallentare' : 'W per avanzare · A e D per virare · S per rallentare e andare indietro · Maiusc per andare più forte · ' + (barca.prima ? 'V per la vista da dietro' : 'V per la vista da bordo'))
     : (telefono ? 'Un dito per spostarsi · due dita per ruotare e avvicinarsi' : 'Trascinare per spostarsi · tasto destro per ruotare · rotella per avvicinarsi');
+  /* la prima volta di ogni modo i comandi stanno nella scheda al centro; poi basta la riga in alto */
+  if (mostraComandi()) { guida.classList.add('via'); clearTimeout(tGuida); return; } nascondiComandi(true);
   guida.classList.remove('via'); clearTimeout(tGuida); tGuida = setTimeout(() => guida.classList.add('via'), 9000);
 }
 mostraGuida();
@@ -230,7 +264,10 @@ function parti(x, z, dir) { // in bici sulla calle più vicina al punto, in barc
       if (spazioLibero(x, z, v.ux * verso, v.uz * verso, 9) < 5 && spazioLibero(x, z, -v.ux * verso, -v.uz * verso, 9) > 6) verso = -verso;
       dir = Math.atan2(-v.uz * verso, v.ux * verso); }
     bici.metti(x, z, dir); return; }
-  if (v) { const verso = v.ux * Math.cos(dir) - v.uz * Math.sin(dir) < 0 ? -1 : 1; dir = Math.atan2(-v.uz * verso, v.ux * verso); x = v.x; z = v.z; }
+  if (v) { const verso = v.ux * Math.cos(dir) - v.uz * Math.sin(dir) < 0 ? -1 : 1; dir = Math.atan2(-v.uz * verso, v.ux * verso); x = v.x; z = v.z;
+    /* non incastrati sotto un ponticello o contro una riva: lungo il canale, il primo punto dove la barca sta tutta in acqua e ha strada davanti */
+    const fx = Math.cos(dir), fz = -Math.sin(dir), buono = (px, pz) => barca.libera(px, pz, dir) && barca.libera(px + fx * 4, pz + fz * 4, dir);
+    if (!buono(x, z)) for (const d of [3, -3, 6, -6, 10, -10, 15, -15, 22, -22, 30, -30]) if (buono(x + fx * d, z + fz * d)) { x += fx * d; z += fz * d; break; } }
   barca.metti(x, z, dir);
 }
 // quanti metri liberi ci sono da (x, z) nella direzione (dx, dz), fino a «fino»: contro i muri delle tessere vicine
@@ -338,7 +375,7 @@ $('fonti').textContent = indice.fonti;
 
 // ---------- occlusione ambientale: gli angoli, i vicoli e il piede dei muri prendono meno luce dal cielo ----------
 renderer.shadowMap.autoUpdate = false; let passoOmbre = 1, nQuadro = 0, scalaRis = 1, piano = 0, svelto = 0; // scalaRis: quanto si abbassa la definizione quando la scheda grafica non regge
-let compositore = null, passoAO = null, bagliore = null, conAO = false, lenti = 0, svelti = 0, provataAO = false; // si accende da sola se la scheda grafica ha margine
+let compositore = null, compositoreLeggero = null, passoStile = null, stile = 'normale', passoAO = null, bagliore = null, conAO = false, lenti = 0, svelti = 0, provataAO = false; // si accende da sola se la scheda grafica ha margine
 if (Q.occlusione) {
   compositore = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
   compositore.addPass(new RenderPass(scene, camera));
@@ -354,9 +391,76 @@ function misura() {
   const w = innerWidth, h = innerHeight, r = Math.max(0.6, Math.min(devicePixelRatio || 1, Q.rapporto, Math.sqrt((compositore && conAO ? Q.pixelAO ?? 5e6 : Q.pixel) / (w * h))) * scalaRis);
   renderer.setPixelRatio(r); renderer.setSize(w, h, false);
   if (compositore) { compositore.setPixelRatio(r); compositore.setSize(w, h); passoAO.setSize(Math.round(w * r / 2), Math.round(h * r / 2)); } // l'occlusione si calcola a mezza definizione
+  if (compositoreLeggero) { compositoreLeggero.setPixelRatio(r); compositoreLeggero.setSize(w, h); }
+  if (passoStile) passoStile.uniforms.uPasso.value.set(1 / Math.max(1, Math.round(w * r)), 1 / Math.max(1, Math.round(h * r)));
   camera.aspect = w / h; camera.fov = inDrone ? (w < h ? 76 : 62) : inBici ? (bici.prima ? (w < h ? 84 : 70) : w < h ? 74 : 62) : inBarca ? (barca.prima ? (w < h ? 82 : 68) : w < h ? 74 : 60) : w < h ? 54 : 42; camera.updateProjectionMatrix();
 }
 addEventListener('resize', misura); misura();
+
+// ---------- gli stili visivi: lo stesso mondo guardato in un altro modo. «Plastico bianco» lavora nei materiali (uGesso: case, suolo e
+// luoghi a mano diventano di gesso); gli altri tre sono un passaggio sull'immagine finita, dopo la curva dei toni:
+//   diorama    sfocato sopra e sotto una fascia a fuoco, colori più pieni: la città sembra un modellino
+//   china      contorni scuri dove l'immagine cambia, tinte a pochi gradini su un fondo di carta
+//   cartolina  seppia, grana, bordi scuri
+// Il passaggio si crea la prima volta che serve; dove il compositore non c'è (telefono) se ne fa uno leggero solo per questo ----------
+const STILI = { normale: 0, diorama: 1, plastico: 2, china: 3, cartolina: 4 }, stiliBtn = [...document.querySelectorAll('#stili button')], menuStili = $('stili'), stileBtn = $('stile-btn');
+const fattoStile = () => new ShaderPass({ uniforms: { tDiffuse: { value: null }, uPasso: { value: new THREE.Vector2(1 / 1600, 1 / 900) }, uStile: { value: 0 }, uTempo: { value: 0 }, uFuoco: { value: 0.5 } },
+  vertexShader: 'varying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform vec2 uPasso; uniform float uStile, uTempo, uFuoco; varying vec2 vUv;
+    float chiaro(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+    float caso(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    void main() {
+      vec3 c = texture2D(tDiffuse, vUv).rgb; vec2 dalCentro = (vUv - 0.5) * vec2(1.1, 1.0);
+      if (uStile < 1.5) {
+        /* diorama: più lontano dalla fascia a fuoco, più sfocato (sedici letture a spirale); poi colori pieni e un po' di contrasto */
+        float fuori = smoothstep(0.07, 0.42, abs(vUv.y - uFuoco)), raggio = fuori * fuori * 0.013;
+        if (raggio > 0.0004) { vec2 r = vec2(raggio * uPasso.x / uPasso.y, raggio); vec3 s = c;
+          for (int i = 1; i <= 16; i++) { float a = float(i) * 2.39996, d = sqrt(float(i) / 16.0); s += texture2D(tDiffuse, vUv + vec2(cos(a), sin(a)) * d * r).rgb; }
+          c = s / 17.0; }
+        c = mix(vec3(chiaro(c)), c, 1.45); c = (c - 0.5) * 1.12 + 0.525;
+        c *= 1.0 - 0.28 * smoothstep(0.35, 0.8, length(dalCentro));
+      } else if (uStile < 3.5) {
+        /* china: il contorno è dove la luce cambia in fretta fra un punto e i suoi vicini */
+        vec2 p = uPasso;
+        float a = chiaro(texture2D(tDiffuse, vUv + vec2(-p.x, -p.y)).rgb), b = chiaro(texture2D(tDiffuse, vUv + vec2(0.0, -p.y)).rgb), d = chiaro(texture2D(tDiffuse, vUv + vec2(p.x, -p.y)).rgb);
+        float e = chiaro(texture2D(tDiffuse, vUv + vec2(-p.x, 0.0)).rgb), f = chiaro(texture2D(tDiffuse, vUv + vec2(p.x, 0.0)).rgb);
+        float g = chiaro(texture2D(tDiffuse, vUv + vec2(-p.x, p.y)).rgb), h = chiaro(texture2D(tDiffuse, vUv + vec2(0.0, p.y)).rgb), k = chiaro(texture2D(tDiffuse, vUv + vec2(p.x, p.y)).rgb);
+        float gx = (d + 2.0 * f + k) - (a + 2.0 * e + g), gy = (g + 2.0 * h + k) - (a + 2.0 * b + d), bordo = sqrt(gx * gx + gy * gy);
+        /* le tinte: la luce a pochi gradini (il colore resta quello), poi stemperate e lavate sulla carta */
+        float l = chiaro(c), gradino = (floor(l * 6.0) + 0.5 + 0.5 * smoothstep(0.35, 0.65, fract(l * 6.0)) - 0.25) / 6.0;
+        c *= gradino / max(l, 0.03); c = mix(vec3(chiaro(c)), c, 0.82);
+        c = mix(c, vec3(0.95, 0.92, 0.85), 0.26) * (0.975 + 0.025 * caso(floor(vUv / uPasso / 2.0)));
+        c = mix(c, vec3(0.15, 0.13, 0.12), smoothstep(0.24, 0.62, bordo) * 0.86);
+      } else {
+        /* cartolina: seppia sbiadita, grana che si muove appena, bordi scuri */
+        float l = chiaro(c); c = mix(c, vec3(l) * vec3(1.08, 0.93, 0.72), 0.88);
+        c = c * 0.84 + vec3(0.10, 0.085, 0.06);
+        c += (caso(floor(vUv / uPasso / 1.5) + floor(uTempo * 12.0) * 7.3) - 0.5) * 0.075;
+        c *= 1.0 - 0.62 * smoothstep(0.32, 0.82, length(dalCentro));
+      }
+      gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+    }` });
+function impostaStile(nome) {
+  if (!(nome in STILI)) nome = 'normale';
+  stile = nome; materiali.uniformi.uGesso.value = nome === 'plastico' ? 1 : 0;
+  const post = nome === 'diorama' || nome === 'china' || nome === 'cartolina';
+  if (post && !passoStile) { passoStile = fattoStile();
+    if (compositore) compositore.addPass(passoStile); /* dopo il passaggio d'uscita: lavora sull'immagine già pronta per lo schermo */
+    else { const mezzi = renderer.extensions.has('EXT_color_buffer_half_float') || renderer.extensions.has('EXT_color_buffer_float');
+      compositoreLeggero = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: mezzi ? THREE.HalfFloatType : THREE.UnsignedByteType }));
+      compositoreLeggero.addPass(new RenderPass(scene, camera)); compositoreLeggero.addPass(new OutputPass()); compositoreLeggero.addPass(passoStile); } }
+  if (passoStile) { passoStile.enabled = post; passoStile.uniforms.uStile.value = STILI[nome]; }
+  for (const b of stiliBtn) b.setAttribute('aria-checked', String(b.dataset.stile === nome));
+  stileBtn.setAttribute('aria-pressed', String(nome !== 'normale'));
+  misura();
+}
+const apriStili = si => { menuStili.hidden = !si; stileBtn.setAttribute('aria-expanded', String(si)); };
+stileBtn.addEventListener('click', e => { apriStili(menuStili.hidden); e.currentTarget.blur(); });
+for (const b of stiliBtn) b.addEventListener('click', () => { impostaStile(b.dataset.stile); apriStili(false); });
+addEventListener('pointerdown', e => { if (!menuStili.hidden && e.target instanceof Element && !e.target.closest('#stili, #stile-btn')) apriStili(false); });
+addEventListener('keydown', e => { if (e.code === 'Escape') apriStili(false); });
+if (par.get('stile')) impostaStile(par.get('stile'));
 
 // ---------- ombre: un riquadro che segue lo sguardo e si allarga salendo ----------
 const dx = new THREE.Vector3(), su = new THREE.Vector3(), bersaglio = new THREE.Vector3(), centroOmbra = new THREE.Vector3(); let mezzoOmbra = 0;
@@ -447,7 +551,10 @@ function quadro(tq) {
   luce.aggiorna(dt, camera);
   /* l'acqua: le onde, le scie, l'acqua alta; i due specchi (laguna e piazza allagata) si ridisegnano a turno, uno per fotogramma */
   if (acqua) { acqua.aggiorna(dt, vita.tempo.value); scie?.aggiorna(dt, camera, barca); acquaAlta?.aggiorna(dt); if (!acquaAlta?.rifletti(renderer, scene, camera)) acqua.rifletti(renderer, scene, camera); }
-  if (compositore && conAO) { passoAO.updateGtaoMaterial({ radius: dentro ? 1.7 : THREE.MathUtils.clamp(dist * 0.011, 2, 16) }); compositore.render(dt); } else renderer.render(scene, camera);
+  { const comp = compositore ?? compositoreLeggero, conPost = !!passoStile?.enabled; /* uno stile che lavora sull'immagine passa dal compositore anche senza occlusione */
+    if (comp && (conAO || conPost)) { if (passoAO) { passoAO.enabled = conAO; if (conAO) passoAO.updateGtaoMaterial({ radius: dentro ? 1.7 : THREE.MathUtils.clamp(dist * 0.011, 2, 16) }); }
+      if (conPost) { passoStile.uniforms.uTempo.value = ora * 0.001; passoStile.uniforms.uFuoco.value = dentro ? 0.44 : 0.5; } comp.render(dt); }
+    else renderer.render(scene, camera); }
   etichette(innerWidth, innerHeight);
   quadri++; if (ora - tQuadri > 500) { fps = quadri * 1000 / (ora - tQuadri); quadri = 0; tQuadri = ora; cruscotto();
     if (partito && document.visibilityState === 'visible' && ora - tAvvio > 5000) {
@@ -479,4 +586,4 @@ function cruscotto() {
   for (const o of spenti) o.visible = false;
   const una = () => { const t = immagini.pop(); if (!t) return; try { renderer.initTexture(t); } catch {} setTimeout(una, 40); }; setTimeout(una, 600); }
 quadro();
-window.__venezia = { THREE, scene, camera, controlli, tessere, renderer, vola, quota, piedi, bici, barca, drone, acqua, verde: verde3d, get folla() { return folla; }, get luoghiFatti() { return luoghiFatti; }, vita, vivi, suoni, materiali, cambiaModo, impostaModo, get modo() { return modo; }, schedaGrafica, vicini, modelli, compositore, passoAO, set occlusione(v) { conAO = v && !!compositore; provataAO = true; lenti = -1e6; misura(); }, get occlusione() { return conAO; }, tasti, luoghi: indice.monumenti, ora: v => { cursore.value = v; mostraOra(); }, Q };
+window.__venezia = { THREE, scene, camera, controlli, tessere, renderer, vola, quota, piedi, bici, barca, drone, acqua, verde: verde3d, get folla() { return folla; }, get luoghiFatti() { return luoghiFatti; }, vita, vivi, suoni, materiali, cambiaModo, impostaModo, get modo() { return modo; }, schedaGrafica, vicini, modelli, compositore, passoAO, set occlusione(v) { conAO = v && !!compositore; provataAO = true; lenti = -1e6; misura(); }, get occlusione() { return conAO; }, tasti, luoghi: indice.monumenti, stile: impostaStile, get stileOra() { return stile; }, mostraComandi, ora: v => { cursore.value = v; mostraOra(); }, Q };

@@ -55,11 +55,14 @@ export class Barca {
     this.tessere = tessere; this.mondo = mondo; this.lunga = lunga; this.larga = larga;
     this.perno = new THREE.Group(); this.assetto = new THREE.Group(); this.assetto.add(modello); this.perno.add(this.assetto); this.perno.visible = false; scene.add(this.perno);
     this.pos = V(0, 0, 0); this.dir = 0; this.v = 0; this.sterzo = 0; this.svolta = 0; this.urto = 0; this.tempo = 0; this.spinta = 0;
-    this.camDir = 0; this.camDist = 11; this.camPos = V(0, 0, 0); this.guardaA = V(0, 0, 0); this.primo = true; this.prima = false; this.attivo = false;
+    this.muro = 1; this.ultimoLato = 0; this.tMuro = -9; this.assistita = 0; this.camDir = 0; this.camDist = 11; this.camPos = V(0, 0, 0); this.guardaA = V(0, 0, 0); this.primo = true; this.prima = false; this.attivo = false;
   }
   // l'acqua sotto tutta la barca: prua, poppa, i due fianchi e il centro
   libera(x, z, dir) { const T = this.tessere, fx = Math.cos(dir), fz = -Math.sin(dir), a = this.lunga * 0.46, b = this.larga * 0.5;
     return T.navigabile(x, z) && T.navigabile(x + fx * a, z + fz * a) && T.navigabile(x - fx * a, z - fz * a) && T.navigabile(x - fz * b + fx * a * 0.4, z + fx * b + fz * a * 0.4) && T.navigabile(x + fz * b + fx * a * 0.4, z - fx * b + fz * a * 0.4) && T.navigabile(x - fz * b - fx * a * 0.4, z + fx * b - fz * a * 0.4) && T.navigabile(x + fz * b - fx * a * 0.4, z - fx * b - fz * a * 0.4); }
+  // (il tondo del corpo: il mezzo e otto punti attorno, tutti in acqua)
+  tondo(x, z, r) { const T = this.tessere; if (!T.navigabile(x, z)) return false; if (!r) return true; const d = r * 0.7071;
+    return T.navigabile(x + r, z) && T.navigabile(x - r, z) && T.navigabile(x, z + r) && T.navigabile(x, z - r) && T.navigabile(x + d, z + d) && T.navigabile(x - d, z + d) && T.navigabile(x + d, z - d) && T.navigabile(x - d, z - d); }
   metti(x, z, dir) { this.pos.set(x, 0, z); this.dir = this.camDir = dir; this.v = 0; this.sterzo = this.svolta = 0; this.primo = true; this.attivo = true; this.perno.visible = true; this.posa(); }
   togli() { this.attivo = false; this.perno.visible = false; this.suono(null); }
   // Il motore fuoribordo, fatto in codice: due onde basse filtrate, col battito dei cilindri; sale di tono e di volume con la spinta. ctx nullo lo spegne.
@@ -84,19 +87,74 @@ export class Barca {
     if (cmd.freno > 0) acc -= cmd.freno * (this.v > 0.3 ? 2.6 : 1.1 * Math.max(0, 1 + this.v / 2.2)); // da fermi si va indietro piano
     this.spinta += (acc - this.spinta) * Math.min(1, dt * 3);
     this.v = THREE.MathUtils.clamp(this.v + acc * dt, -2.6, 12); if (!cmd.gas && !cmd.freno && Math.abs(this.v) < 0.04) this.v = 0;
-    this.sterzo += (cmd.sterzo - this.sterzo) * Math.min(1, dt * 4);
-    // il timone lavora solo se la barca cammina
-    this.svolta += (this.sterzo * (0.95 + 0.3 * Math.min(1, Math.abs(this.v) / 6)) * THREE.MathUtils.clamp(Math.abs(this.v) / 2.4, 0.1, 1) * (this.v < -0.05 ? -1 : 1) - this.svolta) * Math.min(1, dt * 3);
-    const dir = this.dir + this.svolta * dt; let nx = p.x + Math.cos(dir) * this.v * dt, nz = p.z - Math.sin(dir) * this.v * dt;
-    if (this.libera(nx, nz, dir)) this.dir = dir;
-    else if (this.libera(nx, nz, this.dir)) { /* la svolta farebbe toccare: si prosegue dritti */ }
-    else if (this.libera(nx, p.z, this.dir)) { nz = p.z; this.v *= 1 - Math.min(1, dt * 3); this.urto = 0.4; }
-    else if (this.libera(p.x, nz, this.dir)) { nx = p.x; this.v *= 1 - Math.min(1, dt * 3); this.urto = 0.4; }
-    else { nx = p.x; nz = p.z; this.urto = Math.min(1, Math.abs(this.v) / 3); this.v *= -0.25; if (this.libera(p.x, p.z, dir)) this.dir = dir; }
+    // l'aiuto: dove l'acqua è stretta la barca si tiene da sola lontana dalle rive, e davanti a un muro piega verso la parte libera.
+    // Chi tiene il timone comanda sempre: più si sterza, meno l'aiuto conta
+    const spinge = this.v > 0.25 || (cmd.gas > 0 && this.v > -0.2); if (!spinge) this.muro = 1;
+    const aiuto = spinge ? this.aiuto(p.x, p.z, this.dir) : 0;
+    this.assistita = aiuto;
+    const voluto = THREE.MathUtils.clamp(cmd.sterzo + aiuto * (1 - 0.65 * Math.abs(cmd.sterzo)), -1.25, 1.25);
+    this.sterzo += (voluto - this.sterzo) * Math.min(1, dt * 9);
+    // il timone risponde subito, anche da fermi (un barchino col fuoribordo gira su sé stesso); in corsa gira un po' più largo
+    const presa = this.v < -0.05 ? -1 : 1, lena = 0.62 + 0.38 * Math.min(1, Math.abs(this.v) / 2.2);
+    this.svolta += (this.sterzo * (1.05 + 0.25 * Math.min(1, Math.abs(this.v) / 6)) * lena * presa - this.svolta) * Math.min(1, dt * 7);
+    // davanti a un muro il motore cala da solo: si arriva alla svolta a una velocità con cui la si può fare
+    if (this.muro < 1 && this.v > 1.2 + this.muro * 8) this.v -= Math.min(this.v - (1.2 + this.muro * 8), 8 * dt);
+    // L'urto con le rive, fatto perché non ci si incastri mai. Il corpo della barca è un tondo attorno al mezzo: contro una riva scivola
+    // (prima il passo intero, poi lungo un asse solo). Prua e poppa non fermano niente: quando toccano terra girano la barca dalla parte
+    // dove c'è acqua, come farebbe un parabordo; solo col muso piantato dritto nella riva non si avanza, e intanto la prua gira
+    this.dir += this.svolta * dt;
+    const T = this.tessere, fx = Math.cos(this.dir), fz = -Math.sin(this.dir), lx = fz, lz = -fx, passo = this.v * dt, forte = Math.abs(this.v) > 2.2;
+    let R = this.larga * 0.44; if (!this.tondo(p.x, p.z, R)) R = this.tondo(p.x, p.z, R * 0.5) ? R * 0.5 : 0; /* partiti a ridosso di una riva: ci si stacca col tondo più piccolo */
+    let nx = p.x + fx * passo, nz = p.z + fz * passo;
+    const parte = Math.abs(voluto) > 0.08 ? Math.sign(voluto) : this.ultimoLato || 1;
+    if (!this.tondo(nx, nz, R)) { this.urto = Math.max(this.urto, 0.12); let via = false;
+      /* si scivola: lo stesso passo, piegato poco per volta da una parte e dall'altra (prima quella verso cui si vira), più corto quanto più è piegato.
+         Così si gira anche attorno a uno spigolo preso di striscio, dove scivolare lungo un asse solo non basta */
+      for (const [C, S] of [[0.906, 0.423], [0.906, -0.423], [0.643, 0.766], [0.643, -0.766], [0.26, 0.966], [0.26, -0.966], [0, 1], [0, -1]]) { const q = S * parte, k = C ? passo * Math.max(C, 0.4) : Math.max(Math.abs(passo) * 0.4, 0.6 * dt), /* (l'ultimo: tutto di lato, almeno un palmo) */
+          x = p.x + (fx * C + lx * q) * k, z = p.z + (fz * C + lz * q) * k;
+        if (this.tondo(x, z, R)) { nx = x; nz = z; this.v *= 1 - Math.min(1, dt * (1 - C) * 2.2); via = true; break; } }
+      if (!via) { nx = p.x; nz = p.z; if (forte) this.urto = Math.min(1, Math.abs(this.v) / 3); this.v *= forte ? 0.3 : 1 - Math.min(1, dt * 4); } }
+    const A = this.lunga * 0.42, gira = (1.7 + 0.35 * Math.min(6, Math.abs(this.v))) * dt;
+    { const AP = this.lunga * 0.47, bx = nx + fx * AP, bz = nz + fz * AP, tB = !T.navigabile(bx, bz), tS = !T.navigabile(bx - fx * 0.6 + lx * 0.62, bz - fz * 0.6 + lz * 0.62), tD = !T.navigabile(bx - fx * 0.6 - lx * 0.62, bz - fz * 0.6 - lz * 0.62);
+      if (tB || tS || tD) { this.urto = Math.max(this.urto, 0.12);
+        let via = tS && !tD ? -1 : tD && !tS ? 1 : 0; /* da che parte portare la prua: 1 a sinistra */
+        if (!via) { const aS = T.navigabile(bx + lx * 1.3, bz + lz * 1.3), aD = T.navigabile(bx - lx * 1.3, bz - lz * 1.3); via = aS && !aD ? 1 : aD && !aS ? -1 : parte; } /* punta sola: si guarda più largo */
+        if (this.svolta * via < 0) { this.dir -= this.svolta * dt; this.svolta *= 0.6; } /* il timone non può spingere la prua dentro la riva */
+        this.dir += via * gira;
+        if (tB && this.v > 0) { /* il muso tocca: non si avanza dentro la riva, si scivola di fianco verso l'acqua */
+          const k = Math.max(Math.abs(passo) * 0.6, 0.5 * dt), x = p.x + lx * via * k, z = p.z + lz * via * k;
+          if (this.tondo(x, z, R)) { nx = x; nz = z; } else { nx = p.x; nz = p.z; }
+          if (forte) this.urto = Math.min(1, this.v / 3); this.v *= forte ? 0.35 : 1 - Math.min(1, dt * 2.2); }
+        else this.v *= 1 - Math.min(1, dt * 0.6); } }
+    { const qx = nx - fx * A, qz = nz - fz * A; if (!T.navigabile(qx, qz)) { const tS = !T.navigabile(qx + fx * 0.6 + lx * 0.62, qz + fz * 0.6 + lz * 0.62), tD = !T.navigabile(qx + fx * 0.6 - lx * 0.62, qz + fz * 0.6 - lz * 0.62);
+        if (tS !== tD) this.dir += (tS ? 1 : -1) * gira * 0.7; /* la poppa a sinistra tocca: va a destra, cioè la prua a sinistra */
+        if (this.v < 0) { nx = p.x; nz = p.z; this.v *= 1 - Math.min(1, dt * 4); } } }
     this.urto = Math.max(0, this.urto - dt * 2);
     const M = this.mondo; p.set(THREE.MathUtils.clamp(nx, M.x0 + 25, M.x1 - 25), 0, THREE.MathUtils.clamp(nz, M.z0 + 25, M.z1 - 25));
     this.posa();
   }
+  // quanto sterzare (da -1 a 1, positivo a sinistra) per stare in acqua libera: si misura l'acqua ai due fianchi un po' più avanti della prua,
+  // e l'acqua davanti; in laguna aperta torna zero
+  aiuto(x, z, dir) { const T = this.tessere, fx = Math.cos(dir), fz = -Math.sin(dir), sx = fz, sz = -fx; /* (sx, sz): la sinistra */
+    const fino = (ox, oz, dx, dz, max) => { for (let d = 0.7; d <= max; d += 0.7) if (!T.navigabile(ox + dx * d, oz + dz * d)) return d; return max; };
+    const av = this.lunga * 0.5 + 1 + Math.min(6, this.v * 0.9), ax = x + fx * av, az = z + fz * av, LATO = 6.3;
+    const sin = fino(ax, az, sx, sz, LATO), des = fino(ax, az, -sx, -sz, LATO), stretto = Math.min(sin, des);
+    let c = stretto < 4.2 ? THREE.MathUtils.clamp((sin - des) / 3.2, -1, 1) * (1 - stretto / 4.2 * 0.6) : 0;
+    /* il varco: quanta acqua c'è dritto davanti (tre raggi: il mezzo e i due fianchi, così uno spigolo sottile non sfugge). Se non basta, si
+       guarda a ventaglio e si piega verso la direzione che ne ha di più, preferendo le meno storte e quella scelta un attimo prima: davanti
+       a uno spigolo fra due canali, cambiare idea a ogni istante vuol dire restare fermi */
+    const vista = 5 + this.v * 1.7, verso = t => { const C = Math.cos(t), S = Math.sin(t), dx = fx * C + sx * S, dz = fz * C + sz * S, lx = dz, lz = -dx;
+      return Math.min(fino(x, z, dx, dz, vista), fino(x + lx * 0.5, z + lz * 0.5, dx, dz, vista), fino(x - lx * 0.5, z - lz * 0.5, dx, dz, vista)); };
+    const dritto = verso(0); this.muro = dritto / vista; /* 1: via libera */
+    if (dritto < vista) { const fresco = this.tempo - this.tMuro < 1.5; let meglio = 0, voto = dritto + 0.6, quanta = dritto;
+      for (const t of [0.17, -0.17, 0.35, -0.35, 0.6, -0.6, 0.9, -0.9, 1.25, -1.25]) { const d = verso(t), p = d - Math.abs(t) * 2.2 + (fresco && t * this.ultimoLato > 0 ? 1.4 : 0);
+        if (p > voto) { voto = p; meglio = t; quanta = d; } }
+      if (meglio) { const lato = meglio > 0 ? 1 : -1; this.ultimoLato = lato; this.tMuro = this.tempo;
+        if (c * lato < 0) c = 0; /* il tenersi al centro non deve tirare dall'altra parte */
+        c += THREE.MathUtils.clamp(meglio / 0.55, -1.3, 1.3);
+        this.muro = Math.max(dritto, quanta * Math.max(0, 1 - Math.abs(meglio) / 0.9)) / vista; /* una piega dolce verso acqua libera non chiede di rallentare */ } }
+    else if (this.tempo - this.tMuro < 0.8 && c * this.ultimoLato < 0) c *= 0.25;
+    return THREE.MathUtils.clamp(c, -1.2, 1.2); }
   posa() { const t = this.tempo, corre = Math.min(1, Math.abs(this.v) / 8);
     this.perno.position.set(this.pos.x, Math.sin(t * 1.5) * 0.035 + Math.sin(t * 2.3 + 1) * 0.02, this.pos.z); this.perno.rotation.y = this.dir;
     // la prua si alza con la spinta, lo scafo sbanda in virata e dondola da fermo
