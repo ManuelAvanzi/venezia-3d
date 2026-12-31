@@ -1,0 +1,780 @@
+{
+ "cella": 512,
+ "colonne": 8,
+ "righe": 8,
+ "nota": "Riga 0 dell'immagine in alto; indice = riga*8 + colonna. Alfa: 255 muro, 160 oggetto, 64 vetro (mai sotto 64). Nel muro RGB = grigio 255*clamp(0,8*luma/luma_del_muro; 0,45; 1), luma calcolata sui valori sRGB (non lineari). Riquadro = [x0, y0, x1, y1] dell'oggetto in frazioni di cella, y dal basso. Moduli 0-23: piani alti; 24-31 e 32-63: piano terra (righe 4-7 = seconda serie, senza scritte).",
+ "cella_metri": [
+  2.7,
+  3.3
+ ],
+ "moduli": [
+  {
+   "indice": 0,
+   "nome": "finestra con cornice d'Istria e scuri verdi aperti A",
+   "vetro": true,
+   "riquadro": [
+    0.168,
+    0.311,
+    0.832,
+    0.811
+   ],
+   "note": "famiglia verde: finestra rettangolare, cornice di pietra d'Istria, scuri pieni di tavole"
+  },
+  {
+   "indice": 1,
+   "nome": "finestra con cornice d'Istria e scuri verdi aperti B",
+   "vetro": true,
+   "riquadro": [
+    0.115,
+    0.311,
+    0.885,
+    0.811
+   ],
+   "note": "come la 0, scuri consumati"
+  },
+  {
+   "indice": 2,
+   "nome": "monofora ad arco con persiane marroni aperte A",
+   "vetro": true,
+   "riquadro": [
+    0.176,
+    0.311,
+    0.824,
+    0.859
+   ],
+   "note": "famiglia marrone: monofora ad arco a tutto sesto con cornice e chiave di pietra d'Istria; cima a 0,86"
+  },
+  {
+   "indice": 3,
+   "nome": "monofora ad arco con persiane marroni aperte B",
+   "vetro": true,
+   "riquadro": [
+    0.139,
+    0.311,
+    0.861,
+    0.859
+   ],
+   "note": "come la 2, persiane consumate; cima a 0,86"
+  },
+  {
+   "indice": 4,
+   "nome": "finestra con persiane grigioverdi aperte A",
+   "vetro": true,
+   "riquadro": [
+    0.199,
+    0.311,
+    0.801,
+    0.811
+   ],
+   "note": "famiglia grigia: finestra rettangolare col solo davanzale di pietra, persiane a stecche grigioverdi"
+  },
+  {
+   "indice": 5,
+   "nome": "finestra con persiane grigioverdi aperte B",
+   "vetro": true,
+   "riquadro": [
+    0.148,
+    0.311,
+    0.852,
+    0.811
+   ],
+   "note": "come la 4, vernice scrostata"
+  },
+  {
+   "indice": 6,
+   "nome": "bifora gotica di pietra d'Istria",
+   "vetro": true,
+   "riquadro": [
+    0.158,
+    0.289,
+    0.842,
+    0.9
+   ],
+   "note": "bifora gotica con archi inflessi trilobati e colonnina, in cornice rettangolare di pietra d'Istria; davanzale a 0,29, cima a 0,90; nessuno scuro"
+  },
+  {
+   "indice": 7,
+   "nome": "monofora gotica di pietra d'Istria",
+   "vetro": true,
+   "riquadro": [
+    0.311,
+    0.289,
+    0.689,
+    0.9
+   ],
+   "note": "monofora gotica ad arco inflesso trilobato di pietra d'Istria; davanzale a 0,29, cima a 0,90; nessuno scuro"
+  },
+  {
+   "indice": 8,
+   "nome": "finestra con scuri verdi chiusi",
+   "vetro": false,
+   "riquadro": [
+    0.252,
+    0.311,
+    0.748,
+    0.811
+   ],
+   "note": ""
+  },
+  {
+   "indice": 9,
+   "nome": "monofora ad arco con persiane marroni chiuse",
+   "vetro": false,
+   "riquadro": [
+    0.248,
+    0.311,
+    0.752,
+    0.859
+   ],
+   "note": "monofora ad arco con le persiane chiuse; cima a 0,86"
+  },
+  {
+   "indice": 10,
+   "nome": "finestra con persiane grigioverdi chiuse",
+   "vetro": false,
+   "riquadro": [
+    0.285,
+    0.311,
+    0.693,
+    0.811
+   ],
+   "note": ""
+  },
+  {
+   "indice": 11,
+   "nome": "finestra con uno scuro verde aperto e uno accostato",
+   "vetro": true,
+   "riquadro": [
+    0.213,
+    0.311,
+    0.787,
+    0.811
+   ],
+   "note": "i due scuri sono entrambi accostati ad angolo"
+  },
+  {
+   "indice": 12,
+   "nome": "portafinestra con cornice d'Istria e scuri verdi aperti",
+   "vetro": true,
+   "riquadro": [
+    0.08,
+    0.039,
+    0.92,
+    0.811
+   ],
+   "note": "portafinestra per i balconi veri: nella fotografia non c'è balcone"
+  },
+  {
+   "indice": 13,
+   "nome": "portafinestra ad arco con persiane marroni aperte",
+   "vetro": true,
+   "riquadro": [
+    0.156,
+    0.039,
+    0.844,
+    0.859
+   ],
+   "note": "portafinestra ad arco per i balconi veri; cima a 0,86; testo riscritto (variante c): con quello di prima le persiane uscivano staccate dal muro"
+  },
+  {
+   "indice": 14,
+   "nome": "portafinestra con persiane grigioverdi aperte",
+   "vetro": true,
+   "riquadro": [
+    0.168,
+    0.039,
+    0.832,
+    0.811
+   ],
+   "note": "portafinestra per i balconi veri; testo riscritto (variante c); una persiana a stecche e una piena"
+  },
+  {
+   "indice": 15,
+   "nome": "portafinestra con scuri verdi chiusi",
+   "vetro": false,
+   "riquadro": [
+    0.285,
+    0.039,
+    0.715,
+    0.811
+   ],
+   "note": ""
+  },
+  {
+   "indice": 16,
+   "nome": "finestra moderna tapparella alzata",
+   "vetro": true,
+   "riquadro": [
+    0.197,
+    0.311,
+    0.803,
+    0.811
+   ],
+   "note": "tapparella bianca abbassata a metà (solo zona del porto e della stazione)"
+  },
+  {
+   "indice": 17,
+   "nome": "finestra moderna tapparella a metà",
+   "vetro": true,
+   "riquadro": [
+    0.24,
+    0.311,
+    0.76,
+    0.811
+   ],
+   "note": ""
+  },
+  {
+   "indice": 18,
+   "nome": "finestra moderna tapparella abbassata",
+   "vetro": false,
+   "riquadro": [
+    0.252,
+    0.311,
+    0.748,
+    0.811
+   ],
+   "note": ""
+  },
+  {
+   "indice": 19,
+   "nome": "finestra larga a tre ante in alluminio",
+   "vetro": true,
+   "riquadro": [
+    0.09,
+    0.311,
+    0.91,
+    0.811
+   ],
+   "note": "uscita a due ante anziché tre"
+  },
+  {
+   "indice": 20,
+   "nome": "portafinestra moderna con tapparella",
+   "vetro": true,
+   "riquadro": [
+    0.314,
+    0.041,
+    0.686,
+    0.811
+   ],
+   "note": ""
+  },
+  {
+   "indice": 21,
+   "nome": "finestrella quadrata di bagno o scala",
+   "vetro": true,
+   "riquadro": [
+    0.33,
+    0.529,
+    0.67,
+    0.811
+   ],
+   "note": "finestrella alta: cima a 0,81 e davanzale a 0,53 (non a 0,31)"
+  },
+  {
+   "indice": 22,
+   "nome": "finestrella con inferriata (mezzanino)",
+   "vetro": true,
+   "riquadro": [
+    0.262,
+    0.301,
+    0.738,
+    0.74
+   ],
+   "note": "posa come la finestra con inferriata: davanzale 0,30, cima 0,74"
+  },
+  {
+   "indice": 23,
+   "nome": "finestra murata",
+   "vetro": false,
+   "riquadro": [
+    0.301,
+    0.31,
+    0.699,
+    0.81
+   ],
+   "note": "tutto muro (alfa 255) con le ombre nel grigio; solo il davanzale è oggetto"
+  },
+  {
+   "indice": 24,
+   "nome": "bottega di maschere con vetrina a telaio di legno",
+   "vetro": true,
+   "riquadro": [
+    0.029,
+    0.0,
+    0.971,
+    0.881
+   ],
+   "note": "maschere di carnevale in vetrina; vetri indicati a mano (vetrina, porta, sopraluce)"
+  },
+  {
+   "indice": 25,
+   "nome": "bar con porta a vetri e insegna BAR",
+   "vetro": true,
+   "riquadro": [
+    0.051,
+    0.0,
+    0.949,
+    0.881
+   ],
+   "note": "scritta generica BAR, mai specchiata; vetri indicati a mano"
+  },
+  {
+   "indice": 26,
+   "nome": "forno",
+   "vetro": true,
+   "riquadro": [
+    0.053,
+    0.0,
+    0.949,
+    0.881
+   ],
+   "note": "scritta generica FORNO, mai specchiata; vetri indicati a mano"
+  },
+  {
+   "indice": 27,
+   "nome": "negozio moderno tutto vetro",
+   "vetro": true,
+   "riquadro": [
+    0.119,
+    0.0,
+    0.881,
+    0.881
+   ],
+   "note": "vasi di vetro colorato, interno illuminato; vetri indicati a mano"
+  },
+  {
+   "indice": 28,
+   "nome": "portone di legno ad arco in portale di pietra d'Istria",
+   "vetro": false,
+   "riquadro": [
+    0.109,
+    0.0,
+    0.891,
+    0.9
+   ],
+   "note": "niente vetro"
+  },
+  {
+   "indice": 29,
+   "nome": "porta di casa a due ante con sopraluce e inferriata",
+   "vetro": false,
+   "riquadro": [
+    0.23,
+    0.0,
+    0.771,
+    0.801
+   ],
+   "note": "sopraluce con inferriata non segnato come vetro"
+  },
+  {
+   "indice": 30,
+   "nome": "ingresso di condominio in vetro e alluminio",
+   "vetro": true,
+   "riquadro": [
+    0.268,
+    0.0,
+    0.732,
+    0.76
+   ],
+   "note": ""
+  },
+  {
+   "indice": 31,
+   "nome": "finestra del piano terra con inferriata",
+   "vetro": true,
+   "riquadro": [
+    0.301,
+    0.299,
+    0.699,
+    0.74
+   ],
+   "note": ""
+  },
+  {
+   "indice": 32,
+   "nome": "bottega di merletti e tessuti",
+   "vetro": true,
+   "riquadro": [
+    0.098,
+    0.0,
+    0.902,
+    0.881
+   ],
+   "note": "merletti e abiti di pizzo su due manichini senza testa; vetri indicati a mano"
+  },
+  {
+   "indice": 33,
+   "nome": "bottega di scarpe e borse",
+   "vetro": true,
+   "riquadro": [
+    0.035,
+    0.0,
+    0.965,
+    0.861
+   ],
+   "note": "porta a sinistra, vetrina a destra con scarpe e borse; sotto la vetrina c'è muro"
+  },
+  {
+   "indice": 34,
+   "nome": "fiorista",
+   "vetro": true,
+   "riquadro": [
+    0.07,
+    0.0,
+    0.93,
+    0.881
+   ],
+   "note": "vasi e piante dentro la vetrina"
+  },
+  {
+   "indice": 35,
+   "nome": "libreria con stampe antiche",
+   "vetro": true,
+   "riquadro": [
+    0.041,
+    0.0,
+    0.961,
+    0.879
+   ],
+   "note": "libri antichi e stampe, telaio rosso scuro; porta a sinistra"
+  },
+  {
+   "indice": 36,
+   "nome": "gioielleria con vetrina piccola in cornice di pietra",
+   "vetro": true,
+   "riquadro": [
+    0.111,
+    0.0,
+    0.889,
+    0.84
+   ],
+   "note": "variante b: vetrina piccola e porta verde, tutte e due in cornice di pietra d'Istria; vetri indicati a mano"
+  },
+  {
+   "indice": 37,
+   "nome": "bottega di vetri soffiati",
+   "vetro": true,
+   "riquadro": [
+    0.035,
+    0.0,
+    0.965,
+    0.881
+   ],
+   "note": "vetri soffiati colorati su mensole illuminate, telaio nero; porta a sinistra"
+  },
+  {
+   "indice": 38,
+   "nome": "enoteca",
+   "vetro": true,
+   "riquadro": [
+    0.035,
+    0.0,
+    0.965,
+    0.881
+   ],
+   "note": "enoteca, telaio di noce; linea di terra indicata a mano"
+  },
+  {
+   "indice": 39,
+   "nome": "bacaro con tendine",
+   "vetro": true,
+   "riquadro": [
+    0.105,
+    0.0,
+    0.895,
+    0.881
+   ],
+   "note": "bacaro: porta a due ante con tendine di pizzo, telaio blu petrolio"
+  },
+  {
+   "indice": 40,
+   "nome": "saracinesca chiusa grigia",
+   "vetro": false,
+   "riquadro": [
+    0.139,
+    0.0,
+    0.861,
+    0.801
+   ],
+   "note": "variante b; una targhetta rossa in basso è stata coperta (opzione copri)"
+  },
+  {
+   "indice": 41,
+   "nome": "saracinesca chiusa verde scuro consumata",
+   "vetro": false,
+   "riquadro": [
+    0.125,
+    0.0,
+    0.875,
+    0.801
+   ],
+   "note": "saracinesca verde con ruggine in basso"
+  },
+  {
+   "indice": 42,
+   "nome": "portone di magazzino a due ante di tavole",
+   "vetro": false,
+   "riquadro": [
+    0.133,
+    0.0,
+    0.867,
+    0.859
+   ],
+   "note": "portone di magazzino a due ante verdi con cornice di pietra d'Istria"
+  },
+  {
+   "indice": 43,
+   "nome": "porta di garage basculante",
+   "vetro": false,
+   "riquadro": [
+    0.158,
+    0.0,
+    0.842,
+    0.699
+   ],
+   "note": ""
+  },
+  {
+   "indice": 44,
+   "nome": "vetrina moderna larga con infisso nero (abbigliamento)",
+   "vetro": true,
+   "riquadro": [
+    0.035,
+    0.0,
+    0.965,
+    0.879
+   ],
+   "note": "tre manichini senza volto, interno illuminato; vetri indicati a mano"
+  },
+  {
+   "indice": 45,
+   "nome": "vetrina moderna con infisso d'alluminio chiaro",
+   "vetro": true,
+   "riquadro": [
+    0.131,
+    0.0,
+    0.869,
+    0.881
+   ],
+   "note": "interno bianco illuminato; vetri indicati a mano"
+  },
+  {
+   "indice": 46,
+   "nome": "ingresso di banca o ufficio in vetro e acciaio",
+   "vetro": true,
+   "riquadro": [
+    0.252,
+    0.0,
+    0.748,
+    0.84
+   ],
+   "note": ""
+  },
+  {
+   "indice": 47,
+   "nome": "ingresso di trattoria con lavagnetta vuota",
+   "vetro": false,
+   "riquadro": [
+    0.188,
+    0.0,
+    0.812,
+    0.801
+   ],
+   "note": "porta di noce con vetri (non segnati come vetro), cornice di pietra e lavagnetta nera vuota a destra; linea di terra indicata a mano"
+  },
+  {
+   "indice": 48,
+   "nome": "porta di casa verde scuro con cornice di pietra d'Istria",
+   "vetro": false,
+   "riquadro": [
+    0.26,
+    0.0,
+    0.742,
+    0.801
+   ],
+   "note": ""
+  },
+  {
+   "indice": 49,
+   "nome": "porta di legno rosso scuro con sopraluce",
+   "vetro": false,
+   "riquadro": [
+    0.279,
+    0.0,
+    0.721,
+    0.801
+   ],
+   "note": "porta rosso scuro con sopraluce (non segnato come vetro)"
+  },
+  {
+   "indice": 50,
+   "nome": "porta vecchia di legno consumato con stipiti di pietra",
+   "vetro": false,
+   "riquadro": [
+    0.195,
+    0.0,
+    0.803,
+    0.801
+   ],
+   "note": "porta consumata in basso dall'umidità"
+  },
+  {
+   "indice": 51,
+   "nome": "portone ad arco verde scuro",
+   "vetro": false,
+   "riquadro": [
+    0.176,
+    0.0,
+    0.824,
+    0.9
+   ],
+   "note": ""
+  },
+  {
+   "indice": 52,
+   "nome": "portale gotico ad arco acuto",
+   "vetro": false,
+   "riquadro": [
+    0.217,
+    0.0,
+    0.783,
+    0.9
+   ],
+   "note": "portale gotico ad arco acuto con cordone di pietra d'Istria"
+  },
+  {
+   "indice": 53,
+   "nome": "porta a due ante con sopraluce a ventaglio e campanelli d'ottone",
+   "vetro": false,
+   "riquadro": [
+    0.199,
+    0.0,
+    0.803,
+    0.881
+   ],
+   "note": "sopraluce a ventaglio non segnato come vetro; targhetta d'ottone coi campanelli a destra"
+  },
+  {
+   "indice": 54,
+   "nome": "porta di servizio stretta di tavole",
+   "vetro": false,
+   "riquadro": [
+    0.334,
+    0.0,
+    0.666,
+    0.68
+   ],
+   "note": "porta stretta di tavole verdi"
+  },
+  {
+   "indice": 55,
+   "nome": "porta a vetri con grata di ferro battuto",
+   "vetro": true,
+   "riquadro": [
+    0.209,
+    0.0,
+    0.791,
+    0.801
+   ],
+   "note": "vetro stimato dietro la grata"
+  },
+  {
+   "indice": 56,
+   "nome": "finestra di piano terra con scuri verdi chiusi",
+   "vetro": false,
+   "riquadro": [
+    0.289,
+    0.311,
+    0.711,
+    0.779
+   ],
+   "note": ""
+  },
+  {
+   "indice": 57,
+   "nome": "finestra con inferriata a losanghe e cornice di pietra",
+   "vetro": true,
+   "riquadro": [
+    0.268,
+    0.301,
+    0.732,
+    0.74
+   ],
+   "note": ""
+  },
+  {
+   "indice": 58,
+   "nome": "finestra di piano terra con scuri marroni chiusi",
+   "vetro": false,
+   "riquadro": [
+    0.295,
+    0.311,
+    0.705,
+    0.779
+   ],
+   "note": ""
+  },
+  {
+   "indice": 59,
+   "nome": "finestra grande ad arco con inferriata, da palazzo",
+   "vetro": true,
+   "riquadro": [
+    0.199,
+    0.301,
+    0.801,
+    0.811
+   ],
+   "note": ""
+  },
+  {
+   "indice": 60,
+   "nome": "mattoni che affiorano in basso dove l'intonaco è caduto",
+   "vetro": false,
+   "riquadro": [
+    0.287,
+    0.0,
+    0.713,
+    0.301
+   ],
+   "note": "al posto della bocca di lupo (a Venezia non ci sono cantine): toppa di mattoni a vista dove l'intonaco è caduto, da terra a y 0,30"
+  },
+  {
+   "indice": 61,
+   "nome": "pluviale di lamiera fino a terra",
+   "vetro": false,
+   "riquadro": [
+    0.467,
+    0.0,
+    0.533,
+    0.92
+   ],
+   "note": "pluviale di lamiera zincata largo 0,06, da terra a y 0,92 (si interrompe lì)"
+  },
+  {
+   "indice": 62,
+   "nome": "sportelli metallici dei contatori",
+   "vetro": false,
+   "riquadro": [
+    0.283,
+    0.1,
+    0.717,
+    0.449
+   ],
+   "note": "armadietto a due sportelli, da y 0,10 a 0,45"
+  },
+  {
+   "indice": 63,
+   "nome": "finestra con persiane grigioverdi accostate",
+   "vetro": false,
+   "riquadro": [
+    0.246,
+    0.311,
+    0.754,
+    0.779
+   ],
+   "note": "persiane grigioverdi accostate con fessura scura al centro"
+  }
+ ]
+}

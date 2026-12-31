@@ -1,0 +1,330 @@
+{
+ "descrizione": "Modelli 3D liberi (tutti CC0) per Venezia 3D. Unità: metri. Asse verticale +y. Ogni GLB ha un solo nodo all'origine con una mesh; una primitiva per materiale, nell'ordine elencato in «materiali». Niente Draco, meshopt o KTX2, nessuna estensione glTF. «misure» = [largo x, alto y, profondo z].",
+ "generato": "2026-12-23",
+ "modelli": [
+  {
+   "file": "albero_latifoglia_a.glb",
+   "genere": "albero",
+   "nome": "Latifoglia a chioma raccolta (CommonTree 5)",
+   "autore": "Quaternius",
+   "fonte": "https://poly.pizza/m/t9KbsfYdXz",
+   "licenza": "CC0 1.0 (pubblico dominio)",
+   "triangoli": 2450,
+   "kB": 146.3,
+   "misure": [
+    3.671,
+    7.006,
+    4.22
+   ],
+   "avanti": null,
+   "su": "+y",
+   "terra": -0.243,
+   "materiali": [
+    {
+     "nome": "corteccia",
+     "triangoli": 1150,
+     "coloreBase": [
+      1,
+      1,
+      1
+     ],
+     "texture": "256x256 jpeg",
+     "coloriPerVertice": true,
+     "trasparenza": null
+    },
+    {
+     "nome": "foglie",
+     "triangoli": 1300,
+     "coloreBase": [
+      1,
+      1,
+      1
+     ],
+     "texture": "512x512 png",
+     "coloriPerVertice": false,
+     "trasparenza": "MASK"
+    }
+   ],
+   "note": "Due primitive: «corteccia» (texture JPEG 256 px, più colori per vertice che scuriscono le pieghe) e «foglie» (piani con texture PNG 512 px; le foglie usano la trasparenza: alphaMode MASK, soglia 0,5, doppia faccia). Tronco e rami alleggeriti da me; mappa delle normali della corteccia tolta. L'origine è al piede del tronco: le radici scendono apposta sotto lo zero (vedi «terra»), quindi appoggiare l'origine al suolo. Altezza in metri plausibile, scalabile."
+  },
+  {
+   "file": "albero_latifoglia_b.glb",
+   "genere": "albero",
+   "nome": "Latifoglia alta e slanciata (CommonTree 3)",
+   "autore": "Quaternius",
+   "fonte": "https://poly.pizza/m/QVOop92WmG",
+   "licenza": "CC0 1.0 (pubblico dominio)",
+   "triangoli": 2479,
+   "kB": 167.8,
+   "misure": [
+    4.063,
+    9.425,
+    4.241
+   ],
+   "avanti": null,
+   "su": "+y",
+   "terra": -0.243,
+   "materiali": [
+    {
+     "nome": "corteccia",
+     "triangoli": 679,
+     "coloreBase": [
+      1,
+      1,
+      1
+     ],
+     "texture": "256x256 jpeg",
+     "coloriPerVertice": true,
+     "trasparenza": null
+    },
+    {
+     "nome": "foglie",
+     "triangoli": 1800,
+     "coloreBase": [
+      1,
+      1,
+      1
+     ],
+     "texture": "512x512 png",
+     "coloriPerVertice": false,
+     "trasparenza": "MASK"
+    }
+   ],
+   "note": "Due primitive: «corteccia» (texture JPEG 256 px, più colori per vertice che scuriscono le pieghe) e «foglie» (piani con texture PNG 512 px; le foglie usano la trasparenza: alphaMode MASK, soglia 0,5, doppia faccia). Tronco e rami alleggeriti da me; mappa delle normali della corteccia tolta. L'origine è al piede del tronco: le radici scendono apposta sotto lo zero (vedi «terra»), quindi appoggiare l'origine al suolo. Altezza in metri plausibile, scalabile."
+  },
+  {
+   "file": "albero_latifoglia_c.glb",
+   "genere": "albero",
+   "nome": "Latifoglia a chioma larga (CommonTree 2)",
+   "autore": "Quaternius",
+   "fonte": "https://poly.pizza/m/aVOxaHRPWe",
+   "licenza": "CC0 1.0 (pubblico dominio)",
+   "triangoli": 2458,
+   "kB": 151.7,
+   "misure": [
+    4.464,
+    7.643,
+    4.276
+   ],
+   "avanti": null,
+   "su": "+y",
+   "terra": -0.243,
+   "materiali": [
+    {
+     "nome": "corteccia",
+     "triangoli": 1120,
+     "coloreBase": [
+      1,
+      1,
+      1
+     ],
+     "texture": "256x256 jpeg",
+     "coloriPerVertice": true,
+     "trasparenza": null
+    },
+    {
+     "nome": "foglie",
+     "triangoli": 1338,
+     "coloreBase": [
+      1,
+      1,
+      1
+     ],
+     "texture": "512x512 png",
+     "coloriPerVertice": false,
+     "trasparenza": "MASK"
+    }
+   ],
+   "note": "Due primitive: «corteccia» (texture JPEG 256 px, più colori per vertice che scuriscono le pieghe) e «foglie» (piani con texture PNG 512 px; le foglie usano la trasparenza: alphaMode MASK, soglia 0,5, doppia faccia). Tronco e rami alleggeriti da me; mappa delle normali della corteccia tolta. L'origine è al piede del tronco: le radici scendono apposta sotto lo zero (vedi «terra»), quindi appoggiare l'origine al suolo. Altezza in metri plausibile, scalabile."
+  },
+  {
+   "file": "albero_cipresso.glb",
+   "genere": "albero",
+   "nome": "Cipresso stilizzato (tree_tall del Nature Kit)",
+   "autore": "Kenney",
+   "fonte": "https://kenney.nl/assets/nature-kit",
+   "licenza": "CC0 1.0 (pubblico dominio)",
+   "triangoli": 72,
+   "kB": 5.1,
+   "misure": [
+    1.878,
+    7.932,
+    2.169
+   ],
+   "avanti": null,
+   "su": "+y",
+   "terra": 0,
+   "materiali": [
+    {
+     "nome": "chioma",
+     "triangoli": 62,
+     "coloreBase": [
+      0.022,
+      0.07,
+      0.032
+     ],
+     "texture": null,
+     "coloriPerVertice": false,
+     "trasparenza": null
+    },
+    {
+     "nome": "tronco",
+     "triangoli": 10,
+     "coloreBase": [
+      0.12,
+      0.075,
+      0.045
+     ],
+     "texture": null,
+     "coloriPerVertice": false,
+     "trasparenza": null
+    }
+   ],
+   "note": "NON è un cipresso dal vero: è una sagoma a colonna esagonale di 72 triangoli, senza texture. Due primitive: «chioma» e «tronco», a tinta unita; il verde scuro e il marrone li ho messi io (in origine verde acqua e rosa), si cambiano dal colore del materiale. Scalato da me a circa 8 m."
+  },
+  {
+   "file": "arredo_panchina.glb",
+   "genere": "arredo",
+   "nome": "Panchina di legno con schienale",
+   "autore": "Quaternius",
+   "fonte": "https://poly.pizza/m/jLxjFxFRpw",
+   "licenza": "CC0 1.0 (pubblico dominio)",
+   "triangoli": 376,
+   "kB": 17.5,
+   "misure": [
+    1.8,
+    0.855,
+    0.656
+   ],
+   "avanti": "+z",
+   "su": "+y",
+   "terra": 0,
+   "materiali": [
+    {
+     "nome": "legno",
+     "triangoli": 376,
+     "coloreBase": [
+      0.122,
+      0.055,
+      0.019
+     ],
+     "texture": null,
+     "coloriPerVertice": false,
+     "trasparenza": null
+    }
+   ],
+   "note": "Una primitiva, materiale «legno» a tinta unita (marrone d'origine), senza texture. «avanti» è il verso in cui guarda chi siede; lo schienale sta verso -z. Scalata da me a 1,8 m di larghezza."
+  },
+  {
+   "file": "arredo_cestino.glb",
+   "genere": "arredo",
+   "nome": "Cestino stradale a doghe",
+   "autore": "Isa Lousberg",
+   "fonte": "https://poly.pizza/m/2UXIdGYkg9",
+   "licenza": "CC0 1.0 (pubblico dominio)",
+   "triangoli": 504,
+   "kB": 18.3,
+   "misure": [
+    0.62,
+    0.709,
+    0.62
+   ],
+   "avanti": null,
+   "su": "+y",
+   "terra": 0,
+   "materiali": [
+    {
+     "nome": "cestino",
+     "triangoli": 504,
+     "coloreBase": [
+      1,
+      1,
+      1
+     ],
+     "texture": null,
+     "coloriPerVertice": true,
+     "trasparenza": null
+    }
+   ],
+   "note": "Una primitiva, colori per vertice (verde e antracite) ricavati da me dalla texture a tavolozza d'origine, che non serve più. Forma un po' tozza: 62 cm di diametro per 71 di altezza."
+  },
+  {
+   "file": "arredo_bidone.glb",
+   "genere": "arredo",
+   "nome": "Bidone carrellato dei rifiuti",
+   "autore": "Quaternius",
+   "fonte": "https://poly.pizza/m/XSwahu252t",
+   "licenza": "CC0 1.0 (pubblico dominio)",
+   "triangoli": 739,
+   "kB": 25,
+   "misure": [
+    0.59,
+    1.072,
+    0.772
+   ],
+   "avanti": "+z",
+   "su": "+y",
+   "terra": 0,
+   "materiali": [
+    {
+     "nome": "bidone",
+     "triangoli": 739,
+     "coloreBase": [
+      1,
+      1,
+      1
+     ],
+     "texture": null,
+     "coloriPerVertice": true,
+     "trasparenza": null
+    }
+   ],
+   "note": "Una primitiva, colori per vertice (verde scuro, ruote nere). Le ruote e la cerniera stanno verso -z. Scalato da me a 1,07 m di altezza."
+  },
+  {
+   "file": "arredo_fioriera.glb",
+   "genere": "arredo",
+   "nome": "Fioriera tonda con cespuglio",
+   "autore": "Isa Lousberg (vaso «Pot B Large») + Quaternius (cespuglio «Bush»)",
+   "fonte": "https://poly.pizza/m/4u8imjAvh4 + https://poly.pizza/m/ooG6CkLyE8",
+   "licenza": "CC0 1.0 (pubblico dominio)",
+   "triangoli": 584,
+   "kB": 34.7,
+   "misure": [
+    0.893,
+    0.915,
+    0.893
+   ],
+   "avanti": null,
+   "su": "+y",
+   "terra": 0,
+   "materiali": [
+    {
+     "nome": "vaso",
+     "triangoli": 224,
+     "coloreBase": [
+      1,
+      1,
+      1
+     ],
+     "texture": null,
+     "coloriPerVertice": true,
+     "trasparenza": null
+    },
+    {
+     "nome": "foglie",
+     "triangoli": 360,
+     "coloreBase": [
+      1,
+      1,
+      1
+     ],
+     "texture": "256x256 png",
+     "coloriPerVertice": false,
+     "trasparenza": "MASK"
+    }
+   ],
+   "note": "Composta da me unendo due modelli CC0. Due primitive: «vaso» (colori per vertice: grigio chiaro, terra bruna) e «foglie» (texture PNG 256 px; le foglie usano la trasparenza: alphaMode MASK, soglia 0,5, doppia faccia)."
+  }
+ ]
+}

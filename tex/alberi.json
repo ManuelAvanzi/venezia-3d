@@ -1,0 +1,71 @@
+{
+ "cella": 512,
+ "colonne": 4,
+ "righe": 2,
+ "alberi": [
+  {
+   "indice": 0,
+   "specie": "platano",
+   "vista": "lato",
+   "altezza": 24,
+   "larga": 0.764,
+   "tronco": 0.354
+  },
+  {
+   "indice": 1,
+   "specie": "tiglio",
+   "vista": "lato",
+   "altezza": 18,
+   "larga": 0.797,
+   "tronco": 0.273
+  },
+  {
+   "indice": 2,
+   "specie": "ippocastano",
+   "vista": "lato",
+   "altezza": 18,
+   "larga": 0.834,
+   "tronco": 0.273
+  },
+  {
+   "indice": 3,
+   "specie": "alberello giovane da strada (acero)",
+   "vista": "lato",
+   "altezza": 5,
+   "larga": 0.445,
+   "tronco": 0.502
+  },
+  {
+   "indice": 4,
+   "specie": "cipresso",
+   "vista": "lato",
+   "altezza": 14,
+   "larga": 0.236,
+   "tronco": 0.074
+  },
+  {
+   "indice": 5,
+   "specie": "pino domestico",
+   "vista": "lato",
+   "altezza": 16,
+   "larga": 0.807,
+   "tronco": 0.574
+  },
+  {
+   "indice": 6,
+   "specie": "chioma di latifoglia dall'alto",
+   "vista": "alto",
+   "altezza": 18,
+   "larga": 0.971,
+   "tronco": 0
+  },
+  {
+   "indice": 7,
+   "specie": "chioma di sempreverde dall'alto",
+   "vista": "alto",
+   "altezza": 14,
+   "larga": 0.971,
+   "tronco": 0
+  }
+ ]
+}

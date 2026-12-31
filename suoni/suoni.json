@@ -1,0 +1,121 @@
+{
+  "suoni": [
+    {
+      "nome": "piazza",
+      "file": "piazza.mp3",
+      "tipo": "ciclo",
+      "durata": 30.5,
+      "inizioCiclo": 0.1,
+      "fineCiclo": 30.1,
+      "lufs": -23.4,
+      "titolo": "Canavesound: Farmers' Market / Mercato contadino (Rivarolo Canavese)",
+      "autore": "collettivocromocinque",
+      "licenza": "Public Domain Mark 1.0",
+      "fonte": "https://archive.org/details/aporee_74333_86981"
+    },
+    {
+      "nome": "fontana",
+      "file": "fontana.mp3",
+      "tipo": "ciclo",
+      "durata": 16.5,
+      "inizioCiclo": 0.1,
+      "fineCiclo": 16.1,
+      "lufs": -24,
+      "titolo": "Fontana Piazza Alberica, Carrara",
+      "autore": "Massimo Carozzi",
+      "licenza": "Public Domain Mark 1.0",
+      "fonte": "https://archive.org/details/aporee_59339_68100"
+    },
+    {
+      "nome": "uccelli",
+      "file": "uccelli.mp3",
+      "tipo": "ciclo",
+      "durata": 23.498,
+      "inizioCiclo": 0.1,
+      "fineCiclo": 23.097823,
+      "lufs": -23.5,
+      "titolo": "Birdsong mild sunny day",
+      "autore": "stephan (pdsounds.org)",
+      "licenza": "Pubblico dominio",
+      "fonte": "https://commons.wikimedia.org/wiki/File:Birdsong_mild_sunny_day.ogg"
+    },
+    {
+      "nome": "sera",
+      "file": "sera.mp3",
+      "tipo": "ciclo",
+      "durata": 24.5,
+      "inizioCiclo": 0.1,
+      "fineCiclo": 24.1,
+      "lufs": -23.4,
+      "titolo": "Crickets at dusk (Praha)",
+      "autore": "Martin Lauer",
+      "licenza": "Public Domain Mark 1.0",
+      "fonte": "https://archive.org/details/aporee_66178_76508"
+    },
+    {
+      "nome": "vento",
+      "file": "vento.mp3",
+      "tipo": "ciclo",
+      "durata": 24.5,
+      "inizioCiclo": 0.1,
+      "fineCiclo": 24.1,
+      "lufs": -23.3,
+      "titolo": "Wind in the trees, Culliford Tree Barrows (Dorset)",
+      "autore": "David (Dorset Studio School)",
+      "licenza": "Public Domain Mark 1.0",
+      "fonte": "https://archive.org/details/aporee_30123_34651"
+    },
+    {
+      "nome": "campana1",
+      "file": "campana1.mp3",
+      "tipo": "colpo",
+      "durata": 8,
+      "inizioCiclo": null,
+      "fineCiclo": null,
+      "lufs": -18.4,
+      "titolo": "Canavesound: Campane della chiesa di San Giacomo (Rivarolo Canavese)",
+      "autore": "collettivocromocinque",
+      "licenza": "Public Domain Mark 1.0",
+      "fonte": "https://archive.org/details/aporee_68735_79729"
+    },
+    {
+      "nome": "campana2",
+      "file": "campana2.mp3",
+      "tipo": "colpo",
+      "durata": 8.8,
+      "inizioCiclo": null,
+      "fineCiclo": null,
+      "lufs": -18.4,
+      "titolo": "Santa Giustina BL - Campane",
+      "autore": "sadecian",
+      "licenza": "Public Domain Mark 1.0",
+      "fonte": "https://archive.org/details/aporee_22942_26646"
+    },
+    {
+      "nome": "piccioni-volo",
+      "file": "piccioni-volo.mp3",
+      "tipo": "colpo",
+      "durata": 4.3,
+      "inizioCiclo": null,
+      "fineCiclo": null,
+      "lufs": -18.2,
+      "titolo": "Pigeons inside a defunct workshop (Oulu)",
+      "autore": "dthundr",
+      "licenza": "Public Domain Mark 1.0",
+      "fonte": "https://archive.org/details/aporee_49260_56144"
+    },
+    {
+      "nome": "piccioni-tubare",
+      "file": "piccioni-tubare.mp3",
+      "tipo": "colpo",
+      "durata": 6.95,
+      "inizioCiclo": null,
+      "fineCiclo": null,
+      "lufs": -18.5,
+      "titolo": "Dove cooing",
+      "autore": "mary905 (pdsounds.org)",
+      "licenza": "Pubblico dominio",
+      "fonte": "https://commons.wikimedia.org/wiki/File:Dove_cooing.ogg"
+    }
+  ]
+}

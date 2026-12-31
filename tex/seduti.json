@@ -1,0 +1,75 @@
+{
+ "cella": [
+  256,
+  384
+ ],
+ "colonne": 8,
+ "righe": 1,
+ "nota": "persone sedute su una sedia da bar, sedia compresa, gambe della sedia sul bordo basso, soggetto centrato. larga, alta = frazioni della cella occupate; metri = altezza reale approssimativa della figura seduta (da terra alla testa); verso = da che parte e' girato il busto",
+ "seduti": [
+  {
+   "indice": 0,
+   "larga": 0.852,
+   "alta": 0.969,
+   "metri": 1.28,
+   "verso": "destra",
+   "note": "donna sui trentacinque anni, camicetta bianca, jeans chiari, beve un caffè"
+  },
+  {
+   "indice": 1,
+   "larga": 0.898,
+   "alta": 0.969,
+   "metri": 1.26,
+   "verso": "destra",
+   "note": "uomo sui cinquant'anni con gli occhiali, camicia azzurra, guarda il telefono, gambe accavallate"
+  },
+  {
+   "indice": 2,
+   "larga": 0.883,
+   "alta": 0.969,
+   "metri": 1.28,
+   "verso": "sinistra",
+   "note": "ragazza, maglietta gialla, gonna di jeans, parla e gesticola sorridendo"
+  },
+  {
+   "indice": 3,
+   "larga": 0.836,
+   "alta": 0.969,
+   "metri": 1.26,
+   "verso": "sinistra",
+   "note": "uomo anziano con la coppola, camicia beige, mani sulle ginocchia"
+  },
+  {
+   "indice": 4,
+   "larga": 0.816,
+   "alta": 0.969,
+   "metri": 1.24,
+   "verso": "sinistra",
+   "note": "ragazzo con la barba, maglietta verde scuro, jeans neri, bicchiere di spritz in mano"
+  },
+  {
+   "indice": 5,
+   "larga": 0.793,
+   "alta": 0.966,
+   "metri": 1.26,
+   "verso": "fronte",
+   "note": "donna sui sessant'anni, caschetto grigio, occhiali da sole, abito blu, tazza di cappuccino"
+  },
+  {
+   "indice": 6,
+   "larga": 0.82,
+   "alta": 0.969,
+   "metri": 1.28,
+   "verso": "sinistra",
+   "note": "uomo sui quarant'anni in giacca grigio chiaro, parla al telefono"
+  },
+  {
+   "indice": 7,
+   "larga": 0.91,
+   "alta": 0.969,
+   "metri": 1.24,
+   "verso": "destra",
+   "note": "ragazza coi capelli ricci raccolti, canottiera bianca, pantaloni verde oliva, legge un libro"
+  }
+ ]
+}

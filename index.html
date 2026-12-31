@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#c8d5e0">
+<title>Venezia in 3D — la città sull'acqua</title>
+<meta name="description" content="Venezia insulare in tre dimensioni, costruita nel browser dai dati aperti: dall'alto, col drone, in bicicletta e in barca.">
+<script type="importmap">{ "imports": { "three": "/venezia-3d/vendor/three/build/three.module.js", "three/addons/": "/venezia-3d/vendor/three/examples/jsm/" } }</script>
+<style>
+:root { --marmo: #f4f0e7; --inchiostro: #2b2723; --tenue: #6f685e; --cotto: #b4532e; --orlo: #2b272322; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #c8d5e0; overscroll-behavior: none; }
+body { font: 15px/1.4 system-ui, "Segoe UI", sans-serif; color: var(--inchiostro); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+#vista { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; opacity: 0; transition: opacity .8s ease; }
+.pronto #vista { opacity: 1; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--cotto); outline-offset: 2px; }
+
+/* etichette dei luoghi */
+#luoghi-3d { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.luogo { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .25s ease; will-change: transform; }
+.luogo.vista { opacity: 1; }
+.luogo .punto { position: absolute; left: -3.5px; top: -3.5px; width: 7px; height: 7px; border-radius: 50%; background: var(--marmo); box-shadow: 0 0 0 1.5px #2b272388; }
+.luogo .filo { position: absolute; left: 0; top: -0.75px; width: 44px; height: 1.5px; background: var(--marmo); box-shadow: 0 0 2px #0007; transform-origin: 0 50%; transform: rotate(-52deg); }
+.luogo .nome { position: absolute; left: 27px; top: -35px; transform: translateY(-50%); white-space: nowrap; pointer-events: none; border: 0; border-radius: 9px; padding: 4px 10px 5px; background: #f4f0e7ee; box-shadow: 0 1px 6px #0003; text-align: left; }
+.luogo.vista .nome { pointer-events: auto; }
+.luogo .nome b { display: block; font-weight: 600; font-size: 13.5px; letter-spacing: .005em; }
+.luogo .nome small { display: none; font-size: 12px; color: var(--tenue); }
+.luogo.vicino .nome small:not(:empty) { display: block; }
+.luogo .nome:hover { background: #fff; }
+
+/* scheda dei luoghi */
+.scheda { position: fixed; left: max(14px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); width: 214px; max-height: calc(100% - 110px); display: flex; flex-direction: column; padding: 14px 14px 12px; border-radius: 16px; background: #f4f0e7e6; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 28px #0000002b; }
+.scheda[hidden] { display: none; }
+.scheda h1 { margin: 0; font: 600 25px/1.05 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: -.01em; }
+.scheda header p { margin: 3px 26px 0 0; color: var(--tenue); font-size: 13.5px; }
+#chiudi-scheda { position: absolute; right: 9px; top: 9px; width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--orlo); border-radius: 50%; background: #ffffff8c; }
+#chiudi-scheda:hover, #apri-scheda:hover, .barra button:hover { background: #fff; }
+#elenco { display: flex; flex-direction: column; gap: 1px; margin: 11px -6px 0; overflow: auto; }
+#elenco button { border: 0; background: none; text-align: left; padding: 5px 8px 5px 20px; border-radius: 8px; font-size: 14px; position: relative; }
+#elenco button::before { content: ''; position: absolute; left: 8px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: #2b272340; }
+#elenco button:hover { background: #2b27230f; }
+#elenco button.qui::before { background: var(--cotto); box-shadow: 0 0 0 3px #b4532e2e; }
+#avanzamento { margin: 8px 0 0; font-size: 12.5px; color: var(--tenue); min-height: 0; }
+#avanzamento:empty { display: none; }
+#apri-scheda { position: fixed; left: max(14px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 7px; padding: 8px 14px 8px 11px; border: 1px solid var(--orlo); border-radius: 999px; background: #f4f0e7e6; backdrop-filter: blur(10px); box-shadow: 0 4px 18px #00000026; font-weight: 600; }
+#apri-scheda[hidden] { display: none; }
+
+/* barra in basso */
+.barra { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 14px; border-radius: 999px; background: #f4f0e7e6; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 4px 18px #00000026; font-size: 14px; }
+.barra label { display: flex; align-items: center; gap: 9px; }
+.barra output { min-width: 3.1em; font-variant-numeric: tabular-nums; font-weight: 600; }
+.barra input[type=range] { width: 128px; accent-color: var(--cotto); }
+.barra button { border: 1px solid var(--orlo); border-radius: 999px; padding: 5px 13px; background: #ffffff8c; }
+.barra button[aria-pressed=true] { background: var(--inchiostro); color: var(--marmo); border-color: transparent; }
+#suoni-btn { display: flex; align-items: center; padding: 7px 9px; }
+/* nebbia e acqua alta: l'icona, e il nome solo dove la barra ha spazio */
+.barra .aria-btn { display: flex; align-items: center; gap: 7px; padding: 7px 9px; white-space: nowrap; }
+.barra .aria-btn span { display: none; }
+@media (min-width: 1500px) { .barra .aria-btn { padding: 5px 13px 5px 10px; } .barra .aria-btn span { display: inline; } }
+#suoni-btn .onde, #suoni-btn[aria-pressed=true] .muto { display: none; }
+#suoni-btn[aria-pressed=true] .onde { display: inline; }
+#modi { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: #2b27231a; }
+#modi button { display: flex; align-items: center; gap: 7px; padding: 5px 13px 5px 10px; border: 0; background: none; font-weight: 600; color: var(--inchiostro); }
+#modi button:hover { background: #ffffffa6; }
+#modi button[aria-pressed=true] { background: var(--cotto); color: #fff; }
+/* in sella: la via che si percorre e la velocità */
+#in-sella { position: fixed; left: max(18px, env(safe-area-inset-left)); top: calc(max(18px, env(safe-area-inset-top)) + 58px); display: flex; align-items: baseline; gap: 16px; padding: 9px 20px 10px; border-radius: 18px; background: #f4f0e7e6; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 4px 18px #00000026; white-space: nowrap; pointer-events: none; }
+#in-sella[hidden] { display: none; }
+#via { font: 600 19px/1.1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+#via:empty { display: none; }
+#in-sella .vel { font-size: 13px; color: var(--tenue); }
+#in-sella .vel b { font-size: 19px; font-weight: 600; color: var(--inchiostro); font-variant-numeric: tabular-nums; margin-right: 3px; }
+#in-sella .vel[hidden] { display: none; }
+.dentro .scheda, .drone .scheda, .drone #apri-scheda { display: none; }
+/* le due leve del drone, sugli schermi da toccare */
+#leve[hidden] { display: none; }
+.leva { position: fixed; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 70px); width: 118px; height: 118px; border-radius: 50%; border: 1.5px solid #f4f0e7b3; background: #f4f0e740; touch-action: none; }
+.leva i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: #f4f0e7eb; box-shadow: 0 2px 8px #0005; }
+#quota-btn { position: fixed; right: max(14px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; padding: 3px; border-radius: 999px; background: #f4f0e7e6; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 4px 18px #00000026; }
+#quota-btn[hidden] { display: none; }
+#quota-btn button { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border: 0; border-radius: 50%; background: none; color: var(--inchiostro); touch-action: none; }
+#quota-btn button:hover { background: #ffffffa6; } #quota-btn button.premuto { background: var(--cotto); color: #fff; }
+#leva-sx { left: max(20px, env(safe-area-inset-left)); } #leva-dx { right: max(20px, env(safe-area-inset-right)); }
+#misure { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 58px); width: 244px; padding: 11px 14px; border-radius: 14px; background: #f4f0e7e6; backdrop-filter: blur(10px); box-shadow: 0 4px 18px #00000026; font-size: 13.5px; }
+#misure[hidden] { display: none; }
+#misure div { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+#misure span { color: var(--tenue); }
+#misure b { font-weight: 600; font-variant-numeric: tabular-nums; }
+#guida { position: fixed; left: 50%; top: max(16px, env(safe-area-inset-top)); transform: translateX(-50%); margin: 0; padding: 7px 15px; border-radius: 999px; background: #2b2723c9; color: #f4f0e7; font-size: 13.5px; white-space: nowrap; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
+.pronto #guida { opacity: 1; } .pronto #guida.via { opacity: 0; }
+#fonti button { pointer-events: auto; font: inherit; color: inherit; text-shadow: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+#crediti { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: calc(max(8px, env(safe-area-inset-bottom)) + 44px); width: min(440px, calc(100vw - 28px)); max-height: calc(100vh - 120px); overflow: auto; padding: 12px 16px 14px; border-radius: 16px; background: #f4f0e7f2; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 4px 18px #00000026; font-size: 12px; line-height: 1.45; z-index: 5; }
+#crediti[hidden] { display: none; }
+#crediti header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+#crediti h2 { margin: 0; font: 600 16px/1.2 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+#crediti h3 { margin: 9px 0 3px; font-size: 12px; font-weight: 600; color: var(--tenue); }
+#crediti p { margin: 0 0 4px; }
+#crediti b { font-weight: 600; }
+#crediti a { color: inherit; text-underline-offset: 2px; }
+#crediti header button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #0000001f; background: #fffdf8; color: inherit; cursor: pointer; }
+#fonti { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(8px, env(safe-area-inset-bottom)); margin: 0; font-size: 11.5px; color: #f6f2e9d9; text-shadow: 0 0 3px #000c, 0 1px 2px #0009; pointer-events: none; max-width: 46vw; }
+/* finché la barra arriva fin quasi al bordo sinistro, la riga delle fonti le sta sopra invece che sotto */
+@media (max-width: 1680px) { #fonti { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 58px); max-width: 60vw; } }
+@media (max-width: 720px) {
+  #guida { top: max(140px, calc(env(safe-area-inset-top) + 132px)); font-size: 12.5px; white-space: normal; width: max-content; max-width: 88vw; text-align: center; border-radius: 16px; }
+  #fonti { left: 14px; right: 14px; top: auto; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 102px); max-width: none; text-align: center; font-size: 10px; }
+  #crediti { left: 14px; right: 14px; width: auto; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 154px); max-height: calc(100vh - 240px); }
+  /* sul telefono la barra va su due righe: sopra i quattro modi, sotto l'ora e i pulsanti */
+  .barra { left: max(14px, env(safe-area-inset-left)); flex-wrap: wrap; justify-content: center; gap: 8px; row-gap: 6px; padding: 8px 10px; border-radius: 24px; }
+  #modi { flex: 1 0 100%; } #modi button { flex: 1; justify-content: center; }
+  .barra label { flex: 1; min-width: 0; } .barra input[type=range] { flex: 1; min-width: 56px; width: auto; }
+  .leva { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 112px); }
+  #misure-btn { display: none; }
+  #modi button { padding: 6px 10px; } #modi button span { display: none; }
+  .drone #fonti { display: none; }
+  #in-sella { top: calc(max(14px, env(safe-area-inset-top)) + 72px); left: max(14px, env(safe-area-inset-left)); padding: 7px 14px 8px; gap: 12px; max-width: calc(100vw - 28px); } #via { font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
+  .scheda { width: min(214px, calc(100vw - 56px)); }
+}
+</style>
+</head>
+<body>
+<canvas id="vista" tabindex="0" aria-label="Venezia in tre dimensioni"></canvas>
+<div id="luoghi-3d"></div>
+
+<aside id="scheda" class="scheda" aria-label="Luoghi">
+  <header>
+    <h1>Venezia</h1>
+    <p>La città sull'acqua in tre dimensioni</p>
+    <button id="chiudi-scheda" type="button" aria-label="Chiudi l'elenco dei luoghi"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+  </header>
+  <nav id="elenco" aria-label="Vai a un luogo"></nav>
+  <p id="avanzamento" aria-live="polite"></p>
+</aside>
+<button id="apri-scheda" type="button" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14.2s4.4-4 4.4-7.4A4.4 4.4 0 0 0 3.6 6.8C3.6 10.2 8 14.2 8 14.2z"/><circle cx="8" cy="6.7" r="1.6"/></svg>Luoghi</button>
+
+<div class="barra">
+  <div id="modi" role="group" aria-label="Modo di visita">
+    <button type="button" data-modo="alto" aria-pressed="true" title="Vista dall'alto"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2l7 3.6-7 3.6-7-3.6z"/><path d="M2 9.4l7 3.6 7-3.6"/></svg><span>Dall'alto</span></button>
+    <button type="button" data-modo="drone" aria-pressed="false" title="Drone"><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 3.5h6M14.5 3.5h6M4.5 3.5v2l4 2.4M17.5 3.5v2l-4 2.4"/><rect x="8" y="6.6" width="6" height="4" rx="1.5"/><path d="M9.3 10.6L7.5 14M12.7 10.6l1.8 3.4"/></svg><span>Drone</span></button>
+    <button type="button" data-modo="bici" aria-pressed="false" title="In bicicletta"><svg width="23" height="16" viewBox="0 0 23 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.6" cy="11.2" r="3.4"/><circle cx="18.4" cy="11.2" r="3.4"/><path d="M4.6 11.2l3.6-6.4h6.6l3.6 6.4M8.2 4.8l3.6 6.4h-7.200M14.8 4.800l-3 6.400M6.800 2.600h3M14.800 4.800l-.9-2.400h2.400"/></svg><span>In bici</span></button>
+    <button type="button" data-modo="barca" aria-pressed="false" title="In barca"><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5h18l-2.6 4.2H5.2z"/><path d="M11 8.5V2l5 4.6H11"/><path d="M1.5 15c1.6-1 3.2-1 4.8 0s3.200 1 4.800 0 3.200-1 4.800 0 3.200 1 4.600 0" opacity=".7"/></svg><span>In barca</span></button>
+  </div>
+  <label>Ora <input id="ora" type="range" min="6" max="24" step="0.25" value="16.5" aria-label="Ora del giorno"><output id="ora-testo">16:30</output></label>
+  <button id="suoni-btn" type="button" aria-pressed="false" aria-label="Suoni d'ambiente" title="Suoni d'ambiente"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h2.6L8.4 2.8v10.4L4.6 10H2z"/><path class="onde" d="M11.2 5.6a3.4 3.4 0 0 1 0 4.8M13.4 3.4a6.5 6.5 0 0 1 0 9.2"/><path class="muto" d="M11.6 5.9l4.2 4.2M15.8 5.9l-4.2 4.2"/></svg></button>
+  <button id="nebbia-btn" class="aria-btn" type="button" aria-pressed="false" aria-label="Nebbia" title="Nebbia"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 7.2a3.3 3.3 0 0 1 6.3-1.3 2.5 2.5 0 0 1 3.2 1.3"/><path d="M2 10h9.5M14 10h2M3.5 13.2h3M9 13.2h6"/></svg><span>Nebbia</span></button>
+  <button id="acqua-alta-btn" class="aria-btn" type="button" aria-pressed="false" aria-label="Acqua alta in Piazza San Marco" title="Acqua alta in Piazza San Marco"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V1.6M6.6 4L9 1.6l2.4 2.4"/><path d="M1.5 10.2c1.25-.9 2.5-.9 3.75 0s2.5.9 3.75 0 2.5-.9 3.75 0 2.5.9 3.75 0"/><path d="M1.5 13.8c1.25-.9 2.5-.9 3.75 0s2.5.9 3.75 0 2.5-.9 3.75 0 2.5.9 3.75 0"/></svg><span>Acqua alta</span></button>
+  <button id="misure-btn" type="button" aria-pressed="false">Misure</button>
+</div>
+<div id="misure" hidden></div>
+<div id="in-sella" hidden><span id="via"></span><span class="vel"><b id="velocita">0</b>km/h</span><span class="vel" id="quota-volo" hidden><b id="altezza">0</b>m da terra</span></div>
+<div id="leve" hidden><div class="leva" id="leva-sx" aria-label="Leva del movimento"><i></i></div><div class="leva" id="leva-dx" aria-label="Leva della rotazione e della quota"><i></i></div></div>
+<div id="quota-btn" role="group" aria-label="Quota del drone" hidden><button type="button" data-su="1" aria-label="Sale" title="Sale (Spazio o R)"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l5-5 5 5"/></svg></button><button type="button" data-su="-1" aria-label="Scende" title="Scende (Maiusc o F)"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5l5 5 5-5"/></svg></button></div>
+<p id="guida"></p>
+<p id="fonti"></p>
+<aside id="crediti" hidden aria-label="Crediti di fotografie, modelli e suoni">
+  <header><h2>Crediti</h2><button id="chiudi-crediti" type="button" aria-label="Chiudi i crediti"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></header>
+  <div id="crediti-corpo"></div>
+</aside>
+
+<script type="module" src="/venezia-3d/src/main.js"></script>
+</body>
+</html>

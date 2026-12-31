@@ -1,0 +1,57 @@
+FONTI E LICENZE DEI MODELLI 3D
+==============================
+
+Tutti i modelli di questa cartella sono rilasciati dai loro autori con licenza Creative Commons Zero (CC0 1.0,
+pubblico dominio): https://creativecommons.org/publicdomain/zero/1.0/deed.it
+La licenza è stata letta sulla pagina di ciascun modello il 2026-12-23. Citare gli autori non è obbligatorio; qui sono riportati per correttezza.
+
+I file sono stati rielaborati (scala in metri, origine a terra, materiali riordinati, texture ridotte, in alcuni casi
+triangoli alleggeriti): i dettagli sono nel campo «note» di indice.json.
+
+albero_latifoglia_a.glb
+  Latifoglia a chioma raccolta (CommonTree 5)
+  Autore: Quaternius
+  Fonte: https://poly.pizza/m/t9KbsfYdXz
+  Licenza: CC0 1.0 (pubblico dominio)
+
+albero_latifoglia_b.glb
+  Latifoglia alta e slanciata (CommonTree 3)
+  Autore: Quaternius
+  Fonte: https://poly.pizza/m/QVOop92WmG
+  Licenza: CC0 1.0 (pubblico dominio)
+
+albero_latifoglia_c.glb
+  Latifoglia a chioma larga (CommonTree 2)
+  Autore: Quaternius
+  Fonte: https://poly.pizza/m/aVOxaHRPWe
+  Licenza: CC0 1.0 (pubblico dominio)
+
+albero_cipresso.glb
+  Cipresso stilizzato (tree_tall del Nature Kit)
+  Autore: Kenney
+  Fonte: https://kenney.nl/assets/nature-kit
+  Licenza: CC0 1.0 (pubblico dominio)
+
+arredo_panchina.glb
+  Panchina di legno con schienale
+  Autore: Quaternius
+  Fonte: https://poly.pizza/m/jLxjFxFRpw
+  Licenza: CC0 1.0 (pubblico dominio)
+
+arredo_cestino.glb
+  Cestino stradale a doghe
+  Autore: Isa Lousberg
+  Fonte: https://poly.pizza/m/2UXIdGYkg9
+  Licenza: CC0 1.0 (pubblico dominio)
+
+arredo_bidone.glb
+  Bidone carrellato dei rifiuti
+  Autore: Quaternius
+  Fonte: https://poly.pizza/m/XSwahu252t
+  Licenza: CC0 1.0 (pubblico dominio)
+
+arredo_fioriera.glb
+  Fioriera tonda con cespuglio
+  Autore: Isa Lousberg (vaso «Pot B Large») + Quaternius (cespuglio «Bush»)
+  Fonte: https://poly.pizza/m/4u8imjAvh4 + https://poly.pizza/m/ooG6CkLyE8
+  Licenza: CC0 1.0 (pubblico dominio)

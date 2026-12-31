@@ -1,0 +1,201 @@
+{
+ "cella": [
+  256,
+  512
+ ],
+ "colonne": 8,
+ "righe": 6,
+ "viste": {
+  "fronte": [
+   0,
+   1
+  ],
+  "spalle": [
+   2,
+   3
+  ],
+  "profilo": [
+   4,
+   5
+  ]
+ },
+ "nota": "persona i: colonna i%8; fronte alla riga i//8, spalle alla riga 2+i//8, profilo (cammina verso sinistra) alla riga 4+i//8. Piedi sul bordo basso; un adulto (statura 1) occupa 0,96 della cella in altezza, gli altri 0,96*statura. larga = frazione massima della cella nelle tre viste; larghe = [fronte, spalle, profilo]",
+ "persone": [
+  {
+   "indice": 0,
+   "larga": 0.879,
+   "larghe": [
+    0.641,
+    0.617,
+    0.879
+   ],
+   "statura": 1,
+   "note": "donna sui trent'anni, giacca di jeans chiara, pantaloni neri, borsa a tracolla"
+  },
+  {
+   "indice": 1,
+   "larga": 0.891,
+   "larghe": [
+    0.648,
+    0.656,
+    0.891
+   ],
+   "statura": 1,
+   "note": "uomo sui quarant'anni, maglione blu, pantaloni beige"
+  },
+  {
+   "indice": 2,
+   "larga": 0.867,
+   "larghe": [
+    0.664,
+    0.699,
+    0.867
+   ],
+   "statura": 1,
+   "note": "uomo anziano, giubbotto beige, pantaloni grigi"
+  },
+  {
+   "indice": 3,
+   "larga": 0.703,
+   "larghe": [
+    0.66,
+    0.68,
+    0.703
+   ],
+   "statura": 1,
+   "note": "donna anziana, cardigan verde oliva, gonna blu, borsetta"
+  },
+  {
+   "indice": 4,
+   "larga": 0.898,
+   "larghe": [
+    0.664,
+    0.664,
+    0.898
+   ],
+   "statura": 1,
+   "note": "ragazzo, felpa grigia con cappuccio, jeans, zaino nero"
+  },
+  {
+   "indice": 5,
+   "larga": 0.941,
+   "larghe": [
+    0.637,
+    0.539,
+    0.941
+   ],
+   "statura": 1,
+   "note": "ragazza, maglione giallo senape, jeans, borsa di tela"
+  },
+  {
+   "indice": 6,
+   "larga": 0.91,
+   "larghe": [
+    0.742,
+    0.734,
+    0.91
+   ],
+   "statura": 1,
+   "note": "uomo sui cinquantacinque anni, gilet trapuntato verde, camicia azzurra, cartella di cuoio"
+  },
+  {
+   "indice": 7,
+   "larga": 0.867,
+   "larghe": [
+    0.66,
+    0.668,
+    0.867
+   ],
+   "statura": 1,
+   "note": "donna sui cinquant'anni, soprabito verde petrolio, pantaloni neri, borsa nera"
+  },
+  {
+   "indice": 8,
+   "larga": 0.648,
+   "larghe": [
+    0.469,
+    0.484,
+    0.648
+   ],
+   "statura": 0.74,
+   "note": "bambino di otto anni, maglietta arancione, pantaloncini blu, zainetto azzurro"
+  },
+  {
+   "indice": 9,
+   "larga": 0.688,
+   "larghe": [
+    0.602,
+    0.613,
+    0.688
+   ],
+   "statura": 0.9,
+   "note": "donna molto anziana col bastone, cardigan grigio chiaro, gonna marrone"
+  },
+  {
+   "indice": 10,
+   "larga": 0.863,
+   "larghe": [
+    0.676,
+    0.668,
+    0.863
+   ],
+   "statura": 1,
+   "note": "uomo sui quarantacinque anni in giacca grigia, camicia bianca, borsa nera del portatile"
+  },
+  {
+   "indice": 11,
+   "larga": 0.816,
+   "larghe": [
+    0.609,
+    0.609,
+    0.816
+   ],
+   "statura": 1,
+   "note": "turista con cappello di paglia, camicia bianca, pantaloncini kaki, macchina fotografica al collo, zainetto verde"
+  },
+  {
+   "indice": 12,
+   "larga": 0.926,
+   "larghe": [
+    0.922,
+    0.926,
+    0.895
+   ],
+   "statura": 1,
+   "note": "donna sui quarant'anni, maglietta color ruggine, pantaloni beige, due borse della spesa di carta"
+  },
+  {
+   "indice": 13,
+   "larga": 0.832,
+   "larghe": [
+    0.648,
+    0.641,
+    0.832
+   ],
+   "statura": 1,
+   "note": "ragazzo sui ventidue anni, maglietta bianca, camicia aperta verde salvia, cuffie al collo; di spalle non si vedono le cuffie"
+  },
+  {
+   "indice": 14,
+   "larga": 0.859,
+   "larghe": [
+    0.59,
+    0.59,
+    0.859
+   ],
+   "statura": 0.95,
+   "note": "ragazza di sedici anni, felpa giallo chiaro, jeans larghi, zaino verde scuro"
+  },
+  {
+   "indice": 15,
+   "larga": 0.895,
+   "larghe": [
+    0.727,
+    0.746,
+    0.895
+   ],
+   "statura": 1,
+   "note": "uomo robusto sui sessantacinque anni, polo azzurra, pantaloni marroni, giornale sotto il braccio"
+  }
+ ]
+}

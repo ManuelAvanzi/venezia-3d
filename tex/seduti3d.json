@@ -1,0 +1,254 @@
+{
+ "cella": [
+  256,
+  384
+ ],
+ "colonne": 12,
+ "righe": 2,
+ "metri": 1.56,
+ "nota": "gli stessi avatar di persone3d seduti su una sedia da bar (sedia compresa, gambe della sedia sul bordo basso), visti di tre quarti. Stesso formato di seduti: persona i alla colonna i%12, riga i//12; la cella è alta 'metri'. larga, alta = frazioni della cella occupate",
+ "avatar": [
+  "female_adult_01",
+  "male_adult_02",
+  "male_adult_03",
+  "female_adult_09",
+  "male_adult_01",
+  "female_adult_17",
+  "male_adult_05",
+  "female_adult_14",
+  "female_adult_03",
+  "male_adult_08",
+  "female_adult_02",
+  "male_adult_12",
+  "female_adult_04",
+  "male_adult_06",
+  "female_adult_15",
+  "male_adult_14",
+  "female_adult_08",
+  "male_adult_16",
+  "female_adult_12",
+  "male_adult_04",
+  "female_party_02",
+  "male_adult_17",
+  "female_adult_06",
+  "male_adult_10"
+ ],
+ "seduti": [
+  {
+   "indice": 0,
+   "file": "female_adult_01.glb",
+   "larga": 0.617,
+   "alta": 0.87,
+   "metri": 1.36,
+   "verso": "sinistra",
+   "note": "donna giovane, camicia rosa, jeans, coda bionda, su una sedia da bar"
+  },
+  {
+   "indice": 1,
+   "file": "male_adult_02.glb",
+   "larga": 0.68,
+   "alta": 0.924,
+   "metri": 1.44,
+   "verso": "sinistra",
+   "note": "uomo sui trentacinque anni, maglione beige, pantaloni scuri, su una sedia da bar"
+  },
+  {
+   "indice": 2,
+   "file": "male_adult_03.glb",
+   "larga": 0.676,
+   "alta": 0.893,
+   "metri": 1.39,
+   "verso": "sinistra",
+   "note": "uomo anziano, giacca grigia, camicia rossa, su una sedia da bar"
+  },
+  {
+   "indice": 3,
+   "file": "female_adult_09.glb",
+   "larga": 0.609,
+   "alta": 0.854,
+   "metri": 1.33,
+   "verso": "sinistra",
+   "note": "donna sui cinquant'anni, cardigan grigio, pantaloni scuri, su una sedia da bar"
+  },
+  {
+   "indice": 4,
+   "file": "male_adult_01.glb",
+   "larga": 0.684,
+   "alta": 0.935,
+   "metri": 1.46,
+   "verso": "sinistra",
+   "note": "ragazzo, polo a righe, bermuda, scarpe di tela, su una sedia da bar"
+  },
+  {
+   "indice": 5,
+   "file": "female_adult_17.glb",
+   "larga": 0.621,
+   "alta": 0.888,
+   "metri": 1.39,
+   "verso": "sinistra",
+   "note": "ragazza, maglietta verde, jeans chiari, capelli raccolti, su una sedia da bar"
+  },
+  {
+   "indice": 6,
+   "file": "male_adult_05.glb",
+   "larga": 0.68,
+   "alta": 0.901,
+   "metri": 1.41,
+   "verso": "sinistra",
+   "note": "uomo sui sessant'anni con la barba, gilet beige, camicia verde, su una sedia da bar"
+  },
+  {
+   "indice": 7,
+   "file": "female_adult_14.glb",
+   "larga": 0.617,
+   "alta": 0.867,
+   "metri": 1.35,
+   "verso": "sinistra",
+   "note": "donna sui quarantacinque anni, cardigan chiaro, jeans, stivaletti, su una sedia da bar"
+  },
+  {
+   "indice": 8,
+   "file": "female_adult_03.glb",
+   "larga": 0.609,
+   "alta": 0.849,
+   "metri": 1.32,
+   "verso": "sinistra",
+   "note": "donna giovane, top viola, pantaloni neri, su una sedia da bar"
+  },
+  {
+   "indice": 9,
+   "file": "male_adult_08.glb",
+   "larga": 0.699,
+   "alta": 0.951,
+   "metri": 1.48,
+   "verso": "sinistra",
+   "note": "uomo sui trent'anni, camicia azzurra, jeans scuri, su una sedia da bar"
+  },
+  {
+   "indice": 10,
+   "file": "female_adult_02.glb",
+   "larga": 0.625,
+   "alta": 0.839,
+   "metri": 1.31,
+   "verso": "sinistra",
+   "note": "donna sui cinquantacinque anni, camicia bianca, gonna di jeans, su una sedia da bar"
+  },
+  {
+   "indice": 11,
+   "file": "male_adult_12.glb",
+   "larga": 0.695,
+   "alta": 0.932,
+   "metri": 1.45,
+   "verso": "sinistra",
+   "note": "uomo giovane, giubbotto di jeans, jeans chiari, su una sedia da bar"
+  },
+  {
+   "indice": 12,
+   "file": "female_adult_04.glb",
+   "larga": 0.625,
+   "alta": 0.888,
+   "metri": 1.39,
+   "verso": "sinistra",
+   "note": "donna sui trent'anni, giubbotto di pelle, pantaloni kaki, stivali, su una sedia da bar"
+  },
+  {
+   "indice": 13,
+   "file": "male_adult_06.glb",
+   "larga": 0.688,
+   "alta": 0.922,
+   "metri": 1.44,
+   "verso": "sinistra",
+   "note": "ragazzo, maglia rossa a maniche lunghe, jeans, su una sedia da bar"
+  },
+  {
+   "indice": 14,
+   "file": "female_adult_15.glb",
+   "larga": 0.629,
+   "alta": 0.857,
+   "metri": 1.34,
+   "verso": "sinistra",
+   "note": "donna sui quarant'anni, camicetta blu, gonna nera, stivali, su una sedia da bar"
+  },
+  {
+   "indice": 15,
+   "file": "male_adult_14.glb",
+   "larga": 0.68,
+   "alta": 0.891,
+   "metri": 1.39,
+   "verso": "sinistra",
+   "note": "uomo sui sessant'anni, camicia grigia, pantaloni beige, su una sedia da bar"
+  },
+  {
+   "indice": 16,
+   "file": "female_adult_08.glb",
+   "larga": 0.637,
+   "alta": 0.872,
+   "metri": 1.36,
+   "verso": "sinistra",
+   "note": "ragazza, maglietta grigia stampata, jeans strappati, capelli castani sciolti, su una sedia da bar"
+  },
+  {
+   "indice": 17,
+   "file": "male_adult_16.glb",
+   "larga": 0.699,
+   "alta": 0.948,
+   "metri": 1.48,
+   "verso": "sinistra",
+   "note": "uomo giovane biondo, maglietta azzurra, jeans chiari, scarpe da ginnastica, su una sedia da bar"
+  },
+  {
+   "indice": 18,
+   "file": "female_adult_12.glb",
+   "larga": 0.613,
+   "alta": 0.841,
+   "metri": 1.31,
+   "verso": "sinistra",
+   "note": "ragazza, felpa nera col cappuccio, bermuda di jeans, scarpe da ginnastica, su una sedia da bar"
+  },
+  {
+   "indice": 19,
+   "file": "male_adult_04.glb",
+   "larga": 0.676,
+   "alta": 0.943,
+   "metri": 1.47,
+   "verso": "sinistra",
+   "note": "uomo giovane di carnagione scura, capelli ricci, giubbotto nero, maglietta celeste, pantaloni marroni, su una sedia da bar"
+  },
+  {
+   "indice": 20,
+   "file": "female_party_02.glb",
+   "larga": 0.613,
+   "alta": 0.885,
+   "metri": 1.38,
+   "verso": "sinistra",
+   "note": "donna giovane di carnagione scura, capelli ricci, maglia a fantasia, gonna corta nera, sandali, su una sedia da bar"
+  },
+  {
+   "indice": 21,
+   "file": "male_adult_17.glb",
+   "larga": 0.68,
+   "alta": 0.914,
+   "metri": 1.43,
+   "verso": "sinistra",
+   "note": "ragazzo di carnagione olivastra, berretto, felpa blu e bianca, jeans, scarpe bianche, su una sedia da bar"
+  },
+  {
+   "indice": 22,
+   "file": "female_adult_06.glb",
+   "larga": 0.668,
+   "alta": 0.836,
+   "metri": 1.3,
+   "verso": "sinistra",
+   "note": "donna col velo bianco, tunica lunga verde oliva, pantaloni, su una sedia da bar"
+  },
+  {
+   "indice": 23,
+   "file": "male_adult_10.glb",
+   "larga": 0.668,
+   "alta": 0.898,
+   "metri": 1.4,
+   "verso": "sinistra",
+   "note": "uomo giovane dai tratti orientali, giacca rossa della tuta, pantaloni scuri, scarpe da ginnastica, su una sedia da bar"
+  }
+ ]
+}

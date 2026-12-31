@@ -1,0 +1,644 @@
+{
+ "cella": 256,
+ "colonne": 8,
+ "righe": 8,
+ "nota": "celle da 256 punti; per nome, le celle che lo mostrano con colore medio (lineare) e copertura; immagini generate in locale con FLUX.2 klein (tools/verde-flux)",
+ "celle": {
+  "platano": [
+   {
+    "cella": 0,
+    "media": [
+     0.1301,
+     0.183,
+     0.0744
+    ],
+    "copertura": 0.438
+   },
+   {
+    "cella": 1,
+    "media": [
+     0.1188,
+     0.1714,
+     0.0697
+    ],
+    "copertura": 0.564
+   },
+   {
+    "cella": 2,
+    "media": [
+     0.1285,
+     0.1809,
+     0.0731
+    ],
+    "copertura": 0.555
+   }
+  ],
+  "tiglio": [
+   {
+    "cella": 3,
+    "media": [
+     0.1717,
+     0.2231,
+     0.0737
+    ],
+    "copertura": 0.517
+   },
+   {
+    "cella": 4,
+    "media": [
+     0.1847,
+     0.2348,
+     0.0766
+    ],
+    "copertura": 0.53
+   },
+   {
+    "cella": 5,
+    "media": [
+     0.1777,
+     0.2293,
+     0.0743
+    ],
+    "copertura": 0.483
+   }
+  ],
+  "ippocastano": [
+   {
+    "cella": 6,
+    "media": [
+     0.0699,
+     0.091,
+     0.0527
+    ],
+    "copertura": 0.469
+   },
+   {
+    "cella": 7,
+    "media": [
+     0.0615,
+     0.0819,
+     0.0473
+    ],
+    "copertura": 0.38
+   },
+   {
+    "cella": 8,
+    "media": [
+     0.063,
+     0.0836,
+     0.048
+    ],
+    "copertura": 0.57
+   }
+  ],
+  "alberello": [
+   {
+    "cella": 9,
+    "media": [
+     0.1876,
+     0.2629,
+     0.0574
+    ],
+    "copertura": 0.556
+   },
+   {
+    "cella": 10,
+    "media": [
+     0.1972,
+     0.2657,
+     0.058
+    ],
+    "copertura": 0.493
+   },
+   {
+    "cella": 11,
+    "media": [
+     0.1886,
+     0.2607,
+     0.0556
+    ],
+    "copertura": 0.505
+   }
+  ],
+  "cipresso": [
+   {
+    "cella": 12,
+    "media": [
+     0.0756,
+     0.0967,
+     0.0517
+    ],
+    "copertura": 0.546
+   },
+   {
+    "cella": 13,
+    "media": [
+     0.0737,
+     0.0956,
+     0.051
+    ],
+    "copertura": 0.606
+   },
+   {
+    "cella": 14,
+    "media": [
+     0.0722,
+     0.0921,
+     0.0491
+    ],
+    "copertura": 0.511
+   }
+  ],
+  "pino": [
+   {
+    "cella": 15,
+    "media": [
+     0.0467,
+     0.0556,
+     0.0288
+    ],
+    "copertura": 0.541
+   },
+   {
+    "cella": 16,
+    "media": [
+     0.0546,
+     0.0583,
+     0.0299
+    ],
+    "copertura": 0.452
+   },
+   {
+    "cella": 17,
+    "media": [
+     0.0486,
+     0.0562,
+     0.0292
+    ],
+    "copertura": 0.421
+   }
+  ],
+  "bagolaro": [
+   {
+    "cella": 18,
+    "media": [
+     0.1022,
+     0.1186,
+     0.0956
+    ],
+    "copertura": 0.468
+   },
+   {
+    "cella": 19,
+    "media": [
+     0.1019,
+     0.1163,
+     0.0931
+    ],
+    "copertura": 0.421
+   },
+   {
+    "cella": 20,
+    "media": [
+     0.0999,
+     0.1166,
+     0.094
+    ],
+    "copertura": 0.434
+   }
+  ],
+  "magnolia": [
+   {
+    "cella": 21,
+    "media": [
+     0.0574,
+     0.0808,
+     0.0489
+    ],
+    "copertura": 0.514
+   },
+   {
+    "cella": 22,
+    "media": [
+     0.0833,
+     0.1012,
+     0.0632
+    ],
+    "copertura": 0.513
+   },
+   {
+    "cella": 23,
+    "media": [
+     0.076,
+     0.0937,
+     0.0591
+    ],
+    "copertura": 0.547
+   }
+  ],
+  "cedro": [
+   {
+    "cella": 24,
+    "media": [
+     0.1495,
+     0.187,
+     0.1889
+    ],
+    "copertura": 0.519
+   },
+   {
+    "cella": 25,
+    "media": [
+     0.1339,
+     0.1767,
+     0.183
+    ],
+    "copertura": 0.479
+   },
+   {
+    "cella": 26,
+    "media": [
+     0.1431,
+     0.1831,
+     0.1864
+    ],
+    "copertura": 0.529
+   }
+  ],
+  "carpino": [
+   {
+    "cella": 27,
+    "media": [
+     0.1359,
+     0.1917,
+     0.0559
+    ],
+    "copertura": 0.582
+   },
+   {
+    "cella": 28,
+    "media": [
+     0.164,
+     0.209,
+     0.0554
+    ],
+    "copertura": 0.571
+   },
+   {
+    "cella": 29,
+    "media": [
+     0.1694,
+     0.2141,
+     0.0567
+    ],
+    "copertura": 0.504
+   }
+  ],
+  "betulla": [
+   {
+    "cella": 30,
+    "media": [
+     0.2743,
+     0.2951,
+     0.1715
+    ],
+    "copertura": 0.452
+   },
+   {
+    "cella": 31,
+    "media": [
+     0.2878,
+     0.3096,
+     0.1396
+    ],
+    "copertura": 0.427
+   },
+   {
+    "cella": 32,
+    "media": [
+     0.2323,
+     0.2509,
+     0.1262
+    ],
+    "copertura": 0.42
+   }
+  ],
+  "lagerstroemia": [
+   {
+    "cella": 33,
+    "media": [
+     0.311,
+     0.1254,
+     0.164
+    ],
+    "copertura": 0.504
+   },
+   {
+    "cella": 34,
+    "media": [
+     0.2852,
+     0.1133,
+     0.1488
+    ],
+    "copertura": 0.503
+   },
+   {
+    "cella": 35,
+    "media": [
+     0.2962,
+     0.1132,
+     0.1543
+    ],
+    "copertura": 0.559
+   }
+  ],
+  "bosso": [
+   {
+    "cella": 36,
+    "media": [
+     0.0814,
+     0.1225,
+     0.0569
+    ],
+    "copertura": 0.633
+   },
+   {
+    "cella": 37,
+    "media": [
+     0.0998,
+     0.1427,
+     0.0614
+    ],
+    "copertura": 0.62
+   }
+  ],
+  "lauro": [
+   {
+    "cella": 38,
+    "media": [
+     0.1074,
+     0.1695,
+     0.0664
+    ],
+    "copertura": 0.647
+   }
+  ],
+  "oleandro": [
+   {
+    "cella": 39,
+    "media": [
+     0.2581,
+     0.203,
+     0.2101
+    ],
+    "copertura": 0.496
+   }
+  ],
+  "ortensia": [
+   {
+    "cella": 40,
+    "media": [
+     0.161,
+     0.2308,
+     0.1698
+    ],
+    "copertura": 0.639
+   }
+  ],
+  "rose": [
+   {
+    "cella": 41,
+    "media": [
+     0.091,
+     0.093,
+     0.0518
+    ],
+    "copertura": 0.581
+   }
+  ],
+  "lavanda": [
+   {
+    "cella": 42,
+    "media": [
+     0.2208,
+     0.2265,
+     0.2323
+    ],
+    "copertura": 0.406
+   }
+  ],
+  "edera": [
+   {
+    "cella": 43,
+    "media": [
+     0.088,
+     0.1086,
+     0.0739
+    ],
+    "copertura": 0.477
+   },
+   {
+    "cella": 44,
+    "media": [
+     0.0825,
+     0.1027,
+     0.0692
+    ],
+    "copertura": 0.583
+   }
+  ],
+  "vite": [
+   {
+    "cella": 45,
+    "media": [
+     0.1076,
+     0.1407,
+     0.0545
+    ],
+    "copertura": 0.516
+   }
+  ],
+  "gelsomino": [
+   {
+    "cella": 46,
+    "media": [
+     0.1266,
+     0.1489,
+     0.108
+    ],
+    "copertura": 0.48
+   }
+  ],
+  "geranio": [
+   {
+    "cella": 47,
+    "media": [
+     0.2599,
+     0.0891,
+     0.0374
+    ],
+    "copertura": 0.641
+   }
+  ],
+  "geranio-rosa": [
+   {
+    "cella": 48,
+    "media": [
+     0.3396,
+     0.2692,
+     0.2638
+    ],
+    "copertura": 0.547
+   }
+  ],
+  "surfinia": [
+   {
+    "cella": 49,
+    "media": [
+     0.3214,
+     0.2403,
+     0.2499
+    ],
+    "copertura": 0.547
+   }
+  ],
+  "aiuola": [
+   {
+    "cella": 50,
+    "media": [
+     0.3478,
+     0.2084,
+     0.0567
+    ],
+    "copertura": 0.597
+   }
+  ],
+  "cotto": [
+   {
+    "cella": 51,
+    "media": [
+     0.4309,
+     0.1208,
+     0.0536
+    ],
+    "copertura": 1.0
+   }
+  ],
+  "erba": [
+   {
+    "cella": 52,
+    "media": [
+     0.1773,
+     0.247,
+     0.1124
+    ],
+    "copertura": 0.146
+   },
+   {
+    "cella": 53,
+    "media": [
+     0.1888,
+     0.2475,
+     0.0991
+    ],
+    "copertura": 0.182
+   }
+  ],
+  "erba-alta": [
+   {
+    "cella": 54,
+    "media": [
+     0.2967,
+     0.285,
+     0.1215
+    ],
+    "copertura": 0.139
+   },
+   {
+    "cella": 55,
+    "media": [
+     0.2805,
+     0.2375,
+     0.0931
+    ],
+    "copertura": 0.135
+   }
+  ],
+  "erba-fiori": [
+   {
+    "cella": 56,
+    "media": [
+     0.2288,
+     0.2431,
+     0.1382
+    ],
+    "copertura": 0.105
+   },
+   {
+    "cella": 57,
+    "media": [
+     0.26,
+     0.2754,
+     0.1408
+    ],
+    "copertura": 0.1
+   }
+  ],
+  "pietra": [
+   {
+    "cella": 58,
+    "media": [
+     0.3895,
+     0.3644,
+     0.3122
+    ],
+    "copertura": 1.0
+   }
+  ],
+  "terra": [
+   {
+    "cella": 59,
+    "media": [
+     0.0675,
+     0.0416,
+     0.0247
+    ],
+    "copertura": 1.0
+   }
+  ]
+ },
+ "cortecce": {
+  "corteccia": {
+   "file": "corteccia.webp",
+   "media": [
+    0.2202,
+    0.2083,
+    0.1693
+   ]
+  },
+  "corteccia-platano": {
+   "file": "corteccia-platano.webp",
+   "media": [
+    0.5189,
+    0.5257,
+    0.439
+   ]
+  },
+  "corteccia-betulla": {
+   "file": "corteccia-betulla.webp",
+   "media": [
+    0.7981,
+    0.8025,
+    0.7956
+   ]
+  },
+  "corteccia-pino": {
+   "file": "corteccia-pino.webp",
+   "media": [
+    0.2669,
+    0.1446,
+    0.1227
+   ]
+  }
+ }
+}

@@ -1,0 +1,160 @@
+{
+ "cella": 512,
+ "colonne": 4,
+ "righe": 4,
+ "nota": "righe 0-2: alberi di lato (0-11), base del tronco al centro del bordo basso; riga 3: chiome dall'alto (12-15). altezza = metri dell'albero adulto; larga, alta = frazioni della cella occupate; tronco = frazione dell'altezza dell'albero con tronco nudo; alto = indice della chioma dall'alto abbinata",
+ "alberi": [
+  {
+   "indice": 0,
+   "specie": "platano",
+   "vista": "lato",
+   "altezza": 24,
+   "larga": 0.764,
+   "alta": 0.971,
+   "tronco": 0.365,
+   "alto": 12
+  },
+  {
+   "indice": 1,
+   "specie": "tiglio",
+   "vista": "lato",
+   "altezza": 18,
+   "larga": 0.797,
+   "alta": 0.971,
+   "tronco": 0.281,
+   "alto": 12
+  },
+  {
+   "indice": 2,
+   "specie": "ippocastano",
+   "vista": "lato",
+   "altezza": 18,
+   "larga": 0.834,
+   "alta": 0.971,
+   "tronco": 0.281,
+   "alto": 13
+  },
+  {
+   "indice": 3,
+   "specie": "alberello giovane da strada (acero)",
+   "vista": "lato",
+   "altezza": 5,
+   "larga": 0.445,
+   "alta": 0.969,
+   "tronco": 0.518,
+   "alto": 12
+  },
+  {
+   "indice": 4,
+   "specie": "cipresso",
+   "vista": "lato",
+   "altezza": 14,
+   "larga": 0.236,
+   "alta": 0.969,
+   "tronco": 0.076,
+   "alto": 14
+  },
+  {
+   "indice": 5,
+   "specie": "pino domestico",
+   "vista": "lato",
+   "altezza": 16,
+   "larga": 0.807,
+   "alta": 0.969,
+   "tronco": 0.592,
+   "alto": 14
+  },
+  {
+   "indice": 6,
+   "specie": "bagolaro",
+   "vista": "lato",
+   "altezza": 16,
+   "larga": 0.947,
+   "alta": 0.971,
+   "tronco": 0.308,
+   "alto": 13
+  },
+  {
+   "indice": 7,
+   "specie": "magnolia sempreverde",
+   "vista": "lato",
+   "altezza": 10,
+   "larga": 0.701,
+   "alta": 0.971,
+   "tronco": 0.23,
+   "alto": 14
+  },
+  {
+   "indice": 8,
+   "specie": "cedro",
+   "vista": "lato",
+   "altezza": 20,
+   "larga": 0.701,
+   "alta": 0.971,
+   "tronco": 0.201,
+   "alto": 15
+  },
+  {
+   "indice": 9,
+   "specie": "carpino piramidale",
+   "vista": "lato",
+   "altezza": 12,
+   "larga": 0.414,
+   "alta": 0.969,
+   "tronco": 0.27,
+   "alto": 12
+  },
+  {
+   "indice": 10,
+   "specie": "betulla",
+   "vista": "lato",
+   "altezza": 14,
+   "larga": 0.508,
+   "alta": 0.971,
+   "tronco": 0.243,
+   "alto": 12
+  },
+  {
+   "indice": 11,
+   "specie": "lagerstroemia in fiore (alberello)",
+   "vista": "lato",
+   "altezza": 4.5,
+   "larga": 0.689,
+   "alta": 0.971,
+   "tronco": 0.451,
+   "alto": 12
+  },
+  {
+   "indice": 12,
+   "specie": "chioma di latifoglia chiara dall'alto",
+   "vista": "alto",
+   "altezza": 18,
+   "larga": 0.971,
+   "tronco": 0
+  },
+  {
+   "indice": 13,
+   "specie": "chioma di latifoglia scura dall'alto",
+   "vista": "alto",
+   "altezza": 18,
+   "larga": 0.971,
+   "tronco": 0
+  },
+  {
+   "indice": 14,
+   "specie": "chioma di sempreverde scuro dall'alto",
+   "vista": "alto",
+   "altezza": 14,
+   "larga": 0.971,
+   "tronco": 0
+  },
+  {
+   "indice": 15,
+   "specie": "chioma di conifera (cedro) dall'alto",
+   "vista": "alto",
+   "altezza": 20,
+   "larga": 0.928,
+   "tronco": 0
+  }
+ ]
+}

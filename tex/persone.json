@@ -1,0 +1,106 @@
+{
+ "cella": [
+  256,
+  512
+ ],
+ "colonne": 8,
+ "righe": 2,
+ "persone": [
+  {
+   "indice": 0,
+   "vista": "fronte",
+   "larga": 0.641,
+   "note": "donna sui trent'anni, giacca di jeans chiara, pantaloni neri, borsa a tracolla"
+  },
+  {
+   "indice": 1,
+   "vista": "fronte",
+   "larga": 0.648,
+   "note": "uomo sui quarant'anni, maglione blu, pantaloni beige"
+  },
+  {
+   "indice": 2,
+   "vista": "fronte",
+   "larga": 0.664,
+   "note": "uomo anziano, giubbotto beige, pantaloni grigi"
+  },
+  {
+   "indice": 3,
+   "vista": "fronte",
+   "larga": 0.66,
+   "note": "donna anziana, cardigan verde oliva, gonna blu, borsetta"
+  },
+  {
+   "indice": 4,
+   "vista": "fronte",
+   "larga": 0.664,
+   "note": "ragazzo, felpa grigia con cappuccio, jeans, zaino nero"
+  },
+  {
+   "indice": 5,
+   "vista": "fronte",
+   "larga": 0.637,
+   "note": "ragazza, maglione giallo senape, jeans, borsa di tela"
+  },
+  {
+   "indice": 6,
+   "vista": "fronte",
+   "larga": 0.742,
+   "note": "uomo sui cinquantacinque anni, gilet trapuntato verde, camicia azzurra, cartella di cuoio"
+  },
+  {
+   "indice": 7,
+   "vista": "fronte",
+   "larga": 0.66,
+   "note": "donna sui cinquant'anni, soprabito verde petrolio, pantaloni neri, borsa nera"
+  },
+  {
+   "indice": 8,
+   "vista": "spalle",
+   "larga": 0.617,
+   "note": "donna sui trent'anni, giacca di jeans chiara, pantaloni neri, borsa a tracolla"
+  },
+  {
+   "indice": 9,
+   "vista": "spalle",
+   "larga": 0.656,
+   "note": "uomo sui quarant'anni, maglione blu, pantaloni beige"
+  },
+  {
+   "indice": 10,
+   "vista": "spalle",
+   "larga": 0.699,
+   "note": "uomo anziano, giubbotto beige, pantaloni grigi"
+  },
+  {
+   "indice": 11,
+   "vista": "spalle",
+   "larga": 0.68,
+   "note": "donna anziana, cardigan verde oliva, gonna blu, borsetta"
+  },
+  {
+   "indice": 12,
+   "vista": "spalle",
+   "larga": 0.664,
+   "note": "ragazzo, felpa grigia con cappuccio, jeans, zaino nero"
+  },
+  {
+   "indice": 13,
+   "vista": "spalle",
+   "larga": 0.539,
+   "note": "ragazza, maglione giallo senape, jeans, borsa di tela"
+  },
+  {
+   "indice": 14,
+   "vista": "spalle",
+   "larga": 0.734,
+   "note": "uomo sui cinquantacinque anni, gilet trapuntato verde, camicia azzurra, cartella di cuoio; di spalle la cartella sta nell'altra mano rispetto alla vista di fronte"
+  },
+  {
+   "indice": 15,
+   "vista": "spalle",
+   "larga": 0.668,
+   "note": "donna sui cinquant'anni, soprabito verde petrolio, pantaloni neri, borsa nera"
+  }
+ ]
+}
