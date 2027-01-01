@@ -332,11 +332,11 @@ function comandiDrone() {
   cDrone.corsa = k('ShiftLeft') || k('ShiftRight') || (tLevaFondo && performance.now() - tLevaFondo > 450) ? 1 : 0; // Maiusc tenuto premuto: si accelera
   return cDrone;
 }
-// la figura che vola: la scelgono i quattro pulsanti a sinistra (o il tasto G), e resta scritta nel browser
+// la figura che vola: la scelgono i sei pulsanti a sinistra (o il tasto G), e resta scritta nel browser
 const figureBox = $('figure'), figureBtn = [...figureBox.querySelectorAll('button')];
 function impostaFigura(nome, scrivi = true) { nome = drone.scegli(nome); for (const b of figureBtn) b.setAttribute('aria-checked', String(b.dataset.figura === nome)); if (scrivi) try { localStorage.setItem('venezia-figura', nome); } catch {} return nome; }
 for (const b of figureBtn) b.addEventListener('click', e => { impostaFigura(b.dataset.figura); e.currentTarget.blur(); });
-impostaFigura(par.get('figura') ?? (() => { try { return localStorage.getItem('venezia-figura'); } catch { return null; } })() ?? 'gondola', false);
+impostaFigura(par.get('figura') ?? (() => { try { return localStorage.getItem('venezia-figura'); } catch { return null; } })() ?? 'musica', false);
 tela.addEventListener('pointerdown', e => { if (!inBarca && !(inBici && e.pointerType !== 'mouse')) return; dito.giu = true; dito.x0 = dito.x = e.clientX; dito.y0 = dito.y = e.clientY; try { tela.setPointerCapture(e.pointerId); } catch {} });
 tela.addEventListener('pointermove', e => { if (dito.giu) { dito.x = e.clientX; dito.y = e.clientY; } });
 for (const ev of ['pointerup', 'pointercancel']) tela.addEventListener(ev, () => { dito.giu = false; });

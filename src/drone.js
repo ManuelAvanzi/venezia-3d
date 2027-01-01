@@ -1,4 +1,4 @@
-// Chi vola: uno spirito luminoso (spiriti.js: gondola di luce, soffio di vetro, lanterna del codega, nastro di musica) che resta in vista
+// Chi vola: uno spirito (spiriti.js: nastro di musica, gondola, tessere d'oro, gonfalone, merletto, onda di laguna) che resta in vista
 // davanti alla camera. Volo libero con un po' d'inerzia, fra le case, sopra i tetti e sotto gli archi dei ponti: non attraversa il terreno
 // né gli edifici (tessere.tetto dà la quota del tetto sotto ogni punto, tessere.sottoArco quella della pietra sotto un ponte).
 // Il verso è lo stesso della bici: dir è l'angolo attorno alla verticale, e si avanza lungo (cos dir, 0, −sin dir).
@@ -13,12 +13,14 @@ export class Drone {
     // il suolo sotto un punto: sull'acqua vale zero (la quota di calpestio, interpolata, sbava di un metro dalle rive e dai ponti sull'acqua accanto,
     // e davanti a un arco diventava un muro)
     this.quota = (x, z) => tessere.cella(x, z) === 0 ? 0 : quota(x, z); this.tessere = tessere; this.mondo = mondo;
-    this.spiriti = creaSpiriti(scene); this.figura = 'gondola'; this.sera = 0; this.scala = 800; this.tempo = 0;
+    this.spiriti = creaSpiriti(scene); this.figura = 'musica';
+    // ciò che sta sotto un punto, per i teli che seguono la figura (non entrano nel suolo né nei tetti); sotto l'arco di un ponte non vale
+    this.suolo = (x, z) => { const c = tessere.cella(x, z); return c > 0 && (c & 128) ? -1e3 : Math.max(c > 0 ? (c & 127) * 0.1 : 0, tessere.tetto(x, z)) + 0.06; }; this.sera = 0; this.scala = 800; this.tempo = 0;
     this.perno = new THREE.Group(); this.assetto = new THREE.Group(); for (const f of Object.values(this.spiriti)) this.assetto.add(f.gruppo); this.perno.add(this.assetto); this.perno.visible = false; scene.add(this.perno);
     // la luce che lo spirito lascia cadere sotto di sé quando è basso: una pozza chiara, più forte di sera
     const tela = document.createElement('canvas'); tela.width = tela.height = 128; const c = tela.getContext('2d'), sfuma = c.createRadialGradient(64, 64, 2, 64, 64, 62);
     sfuma.addColorStop(0, 'rgba(255,255,255,1)'); sfuma.addColorStop(0.35, 'rgba(255,255,255,0.42)'); sfuma.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = sfuma; c.fillRect(0, 0, 128, 128);
-    this.alone = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tela), color: this.spiriti.gondola.colore, transparent: true, depthWrite: false, opacity: 0.3, blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, fog: false }));
+    this.alone = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tela), color: this.spiriti.musica.colore, transparent: true, depthWrite: false, opacity: 0.3, blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, fog: false }));
     this.alone.renderOrder = 3; this.alone.visible = false; scene.add(this.alone);
     this.pos = V(0, 0, 0); this.vel = V(0, 0, 0); this.dir = 0; this.sguardo = -0.3; this.camDist = 3.1; this.camPos = V(0, 0, 0); this.primo = true;
     this.corsa = 0; this.beccheggio = 0; this.rollio = 0; this.giri = 0; this.spinta = 0; this.urto = 0; this.attivo = false; this.voce = null;
@@ -84,13 +86,13 @@ export class Drone {
     this.posa(dt);
   }
   posa(dt = 0) {
-    const f = this.spiriti[this.figura], k = f.assetto; this.tempo += dt;
+    const f = this.spiriti[this.figura], kr = f.assetto.r ?? f.assetto, kb = f.assetto.b ?? f.assetto; this.tempo += dt;
     this.perno.position.copy(this.pos); this.perno.rotation.set(0, this.dir, 0);
-    this.assetto.rotation.set(this.rollio * k + this.urto * 0.25 * Math.sin(this.giri * 0.9), 0, this.beccheggio * k, 'YXZ'); // ogni figura s'inclina a modo suo (la lanterna dondola da sé)
-    f.aggiorna({ dt, t: this.tempo, pos: this.pos, dir: this.dir, passo: Math.min(1, this.veloce / 24), corsa: this.corsa, sera: this.sera, scala: this.scala, becc: this.beccheggio, rollio: this.rollio });
+    this.assetto.rotation.set(this.rollio * kr + this.urto * 0.25 * Math.sin(this.giri * 0.9), 0, this.beccheggio * kb, 'YXZ'); // ogni figura s'inclina a modo suo (la gondola alza la prua)
+    f.aggiorna({ dt, t: this.tempo, pos: this.pos, vel: this.vel, suolo: this.alto < 16 ? this.suolo : null, dir: this.dir, passo: Math.min(1, this.veloce / 24), corsa: this.corsa, sera: this.sera, scala: this.scala, becc: this.beccheggio, rollio: this.rollio });
     const sottoArco = this.pos.y < this.pavimento(this.pos.x, this.pos.z) - 0.01 && this.sotto(this.pos.x, this.pos.y, this.pos.z);
     const sotto = sottoArco ? 0.02 : Math.max(this.quota(this.pos.x, this.pos.z), this.tessere.tetto(this.pos.x, this.pos.z)), alto = this.pos.y - sotto, forza = Math.max(0, 1 - alto / 14);
-    this.alone.visible = forza > 0.01; this.alone.position.set(this.pos.x, sotto + 0.05, this.pos.z); this.alone.scale.setScalar(2.4 + alto * 0.7); this.alone.material.opacity = (0.1 + 0.5 * this.sera) * forza * forza;
+    this.alone.visible = forza > 0.01; this.alone.position.set(this.pos.x, sotto + 0.05, this.pos.z); this.alone.scale.setScalar(2.4 + alto * 0.7); this.alone.material.opacity = (0.1 + 0.5 * this.sera) * forza * forza * (f.pozza ?? 1);
   }
   // la camera: dietro a chi vola e un po' sopra, lungo lo sguardo; se dietro c'è un muro o un tetto si avvicina
   camera(cam, dt) {
@@ -99,6 +101,8 @@ export class Drone {
     // la quota che la camera segue è quella del drone ammorbidita: i gradini dei tetti e delle rive non diventano sobbalzi dell'inquadratura
     const esp = t => 1 - Math.exp(-dt / t);
     if (this.primo || this.yDolce === undefined) this.yDolce = p.y; else this.yDolce += (p.y - this.yDolce) * esp(0.16);
+    // ogni figura vuole la sua distanza: i teli lunghi si guardano da più lontano
+    const voluta = this.spiriti[this.figura].camera ?? 3.1; if (this.primo) this.camDist = voluta; else this.camDist += (voluta - this.camDist) * esp(0.5);
     const py = this.yDolce; let d = this.camDist, cx, cy, cz;
     const dove = d => { cx = p.x - lx * d + ux * d * 0.3; cy = py - ly * d + uy * d * 0.3; cz = p.z - lz * d + uz * d * 0.3; };
     const sottoArco = p.y < this.pavimento(p.x, p.z) - 0.01, passa = () => cy >= this.pavimentoCamera(cx, cz) || (this.sotto(cx, cy - 0.1, cz) && cy >= ACQUA * 0.6); /* libera: sopra il suolo, oppure anche lei nel vano di un arco */
