@@ -58,9 +58,9 @@ scene.fog = new THREE.Fog('#c8d5e0', 700, 16000);
 
 const cielo = creaCielo({ scene, leggero: telefono, alCarico: () => rifaAmbiente() });
 // l'ambiente che si specchia in cromature, vetri e carrozzerie: la cupola del cielo, ridisegnata quando cambia l'ora
-const pmrem = new THREE.PMREMGenerator(renderer), scenaCielo = new THREE.Scene(), specchi = []; let ambiente = null, tAmbiente = 0;
+const pmrem = new THREE.PMREMGenerator(renderer), scenaCielo = new THREE.Scene(), specchi = []; let ambiente = null, tAmbiente = 0, ultimoAmbiente = 0;
 scenaCielo.add(new THREE.Mesh(cielo.cupola.geometry, cielo.cupola.material));
-function rifaAmbiente() { const prima = ambiente; ambiente = pmrem.fromScene(scenaCielo, 0, 0.1, 10); for (const [m, k] of specchi) { if (!m.envMap) m.needsUpdate = true; m.envMap = ambiente.texture; m.envMapIntensity = k; } prima?.dispose(); }
+function rifaAmbiente() { ultimoAmbiente = performance.now(); const prima = ambiente; ambiente = pmrem.fromScene(scenaCielo, 0, 0.1, 10); for (const [m, k] of specchi) { if (!m.envMap) m.needsUpdate = true; m.envMap = ambiente.texture; m.envMapIntensity = k; } prima?.dispose(); }
 function specchia(m, k = 1) { specchi.push([m, k]); if (ambiente) { m.envMap = ambiente.texture; m.envMapIntensity = k; m.needsUpdate = true; } }
 riflessi.usa = specchia;
 const sole = new THREE.DirectionalLight('#fff3e0', 3); sole.castShadow = true; sole.shadow.mapSize.setScalar(Q.ombra); sole.shadow.camera.near = 200; sole.shadow.camera.far = 7000; scene.add(sole, sole.target);
@@ -76,7 +76,7 @@ const anisotropia = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 const materiali = creaMateriali({ anisotropia, rilievo: Q.rilievo, leggero: telefono, facciate: par.get('facciate') !== 'no', cielo: par.get('vetri') === 'piatti' ? null : cielo.uniformi });
 // la luce del giorno e la nebbia (luce.js); a ogni cambio si rifà, con calma, l'ambiente che si specchia nei metalli e nei vetri
 materiali.uniformi.uVersoSole.value = versoSole; /* i muri sanno da dove arriva il sole: le ombre dei serramenti */
-const luce = creaLuce({ scene, renderer, sole, volta, cielo, uniformi: materiali.uniformi, versoSole, alCambio: s => { sera = s.sera; clearTimeout(tAmbiente); tAmbiente = setTimeout(rifaAmbiente, 250); } });
+const luce = creaLuce({ scene, renderer, sole, volta, cielo, uniformi: materiali.uniformi, versoSole, alCambio: s => { sera = s.sera; clearTimeout(tAmbiente); tAmbiente = setTimeout(rifaAmbiente, performance.now() - ultimoAmbiente > (telefono ? 1600 : 700) ? 0 : 250); } }); // si rifà quando l'ora si ferma; se scorre da sola, ogni tanto
 const modelli = par.get('modelli') === 'no' ? { auto: [], albero: [], arredo: [], barche: [] } : await caricaModelli({ uniformi: materiali.uniformi, anisotropia, autoVecchie: par.get('auto') === 'vecchie', telefono }); // auto, alberi e arredi veri (public/modelli); senza, restano le sagome
 const senzaFoto = par.get('persone') === 'no';
 const [fotoPersone, fotoSeduti, fotoRuote] = senzaFoto ? [null, null, null] : await Promise.all([caricaPersone({ anisotropia }), caricaSagome('seduti', { anisotropia, alta: 1.27, viste: 1 }), null]);
@@ -196,9 +196,19 @@ function etichette(w, h) {
 $('chiudi-scheda').addEventListener('click', () => { scheda.hidden = true; $('apri-scheda').hidden = false; });
 $('apri-scheda').addEventListener('click', () => { scheda.hidden = false; $('apri-scheda').hidden = true; });
 if (telefono) { scheda.hidden = true; $('apri-scheda').hidden = false; }
-const cursore = $('ora'), oraTesto = $('ora-testo');
-const mostraOra = () => { const v = Number(cursore.value); impostaOra(v); oraTesto.textContent = Math.floor(v) + ':' + String(Math.round((v % 1) * 60)).padStart(2, '0'); };
-cursore.addEventListener('input', mostraOra); mostraOra();
+const cursore = $('ora'), oraTesto = $('ora-testo'); let oraOra = Number(cursore.value);
+const scriviOra = v => { oraOra = v; impostaOra(v); const m = Math.round(v * 60) % 1440; oraTesto.textContent = Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+const mostraOra = () => scriviOra(Number(cursore.value));
+// Il giorno che scorre da solo: dall'alba al tramonto nel tempo scelto (30 secondi, un minuto, cinque), poi la notte passa in due secondi e
+// mezzo e si ricomincia. ALBA e TRAMONTO sono le ore in cui il sole è sei gradi sotto l'orizzonte: il chiarore comincia e finisce lì.
+// Toccare il cursore dell'ora lo ferma. Dall'indirizzo: ?ciclo=60 (i secondi).
+const ALBA = 5.4, TRAMONTO = 21.2, NOTTE = 2.5, cicloBtn = $('ciclo-btn'), cicloDura = $('ciclo-dura'); let ciclo = 0;
+function impostaCiclo(sec) { ciclo = Math.min(3600, Math.max(0, Number(sec) || 0)); if (ciclo && ciclo < 10) ciclo = 10; cicloBtn.setAttribute('aria-pressed', String(ciclo > 0)); cicloDura.hidden = !ciclo; if (ciclo && [...cicloDura.options].some(o => Number(o.value) === ciclo)) cicloDura.value = String(ciclo); return ciclo; }
+function avanzaGiorno(dt) { if (!ciclo) return; let v = oraOra; v += dt * (v >= ALBA && v < TRAMONTO ? (TRAMONTO - ALBA) / ciclo : (24 - TRAMONTO + ALBA) / NOTTE); if (v >= 24) v -= 24; cursore.value = v; scriviOra(v); }
+cicloBtn.addEventListener('click', e => { impostaCiclo(ciclo ? 0 : Number(cicloDura.value)); e.currentTarget.blur(); });
+cicloDura.addEventListener('change', () => { impostaCiclo(Number(cicloDura.value)); cicloDura.blur(); }); // senza, la scelta si tiene la tastiera
+cursore.addEventListener('input', () => { impostaCiclo(0); mostraOra(); }); mostraOra();
+if (par.get('ciclo')) impostaCiclo(par.get('ciclo') === 'si' ? 60 : par.get('ciclo'));
 cursore.addEventListener('change', () => cursore.blur()); // altrimenti il cursore si tiene la tastiera e i tasti di guida non rispondono più
 $('misure-btn').addEventListener('click', () => { const m = $('misure'); m.hidden = !m.hidden; $('misure-btn').setAttribute('aria-pressed', String(!m.hidden)); });
 // la nebbia di laguna e l'acqua alta in Piazza San Marco: due pulsanti della barra; si accendono anche dall'indirizzo (?nebbia=si, ?acqua-alta=si)
@@ -588,7 +598,7 @@ function quadro(tq) {
   vita.sera(sera); if (bagliore) { bagliore.enabled = sera > 0.08; bagliore.strength = 0.7 * sera; }
   if (++nQuadro % passoOmbre === 0) { if (inDrone) { const S = dist * 0.62 * 0.4; ombre(dist, centroOmbra.set(t.x + Math.cos(drone.dir) * S, t.y, t.z - Math.sin(drone.dir) * S)); } else ombre(dist); renderer.shadowMap.needsUpdate = true; } // le ombre si rifanno ogni fotogramma solo se la scheda grafica regge
   cielo.cupola.position.copy(camera.position);
-  luce.aggiorna(dt, camera);
+  avanzaGiorno(dt); luce.aggiorna(dt, camera);
   /* l'acqua: le onde, le scie, l'acqua alta; i due specchi (laguna e piazza allagata) si ridisegnano a turno, uno per fotogramma */
   if (acqua) { acqua.aggiorna(dt, vita.tempo.value); scie?.aggiorna(dt, camera, barca); acquaAlta?.aggiorna(dt); if (!acquaAlta?.rifletti(renderer, scene, camera)) acqua.rifletti(renderer, scene, camera); }
   { const comp = compositore ?? compositoreLeggero, conPost = !!passoStile?.enabled; /* uno stile che lavora sull'immagine passa dal compositore anche senza occlusione */
@@ -626,4 +636,4 @@ function cruscotto() {
   for (const o of spenti) o.visible = false;
   const una = () => { const t = immagini.pop(); if (!t) return; try { renderer.initTexture(t); } catch {} setTimeout(una, 40); }; setTimeout(una, 600); }
 quadro();
-window.__venezia = { impostaFigura, regolaVolo, get voloValori() { return valoriVolo(); }, THREE, scene, camera, controlli, tessere, renderer, vola, quota, piedi, bici, barca, drone, acqua, verde: verde3d, get folla() { return folla; }, get luoghiFatti() { return luoghiFatti; }, vita, vivi, suoni, materiali, cambiaModo, impostaModo, get modo() { return modo; }, schedaGrafica, vicini, modelli, compositore, passoAO, set occlusione(v) { conAO = v && !!compositore; provataAO = true; lenti = -1e6; misura(); }, get occlusione() { return conAO; }, tasti, luoghi: indice.monumenti, stile: impostaStile, regolaStile, get stileOra() { return stile; }, get stiliValori() { return valori; }, mostraComandi, ora: v => { cursore.value = v; mostraOra(); }, Q };
+window.__venezia = { impostaFigura, regolaVolo, get voloValori() { return valoriVolo(); }, THREE, scene, camera, controlli, tessere, renderer, vola, quota, piedi, bici, barca, drone, acqua, verde: verde3d, get folla() { return folla; }, get luoghiFatti() { return luoghiFatti; }, vita, vivi, suoni, materiali, cambiaModo, impostaModo, get modo() { return modo; }, schedaGrafica, vicini, modelli, compositore, passoAO, set occlusione(v) { conAO = v && !!compositore; provataAO = true; lenti = -1e6; misura(); }, get occlusione() { return conAO; }, tasti, luoghi: indice.monumenti, stile: impostaStile, regolaStile, get stileOra() { return stile; }, get stiliValori() { return valori; }, mostraComandi, ora: v => { impostaCiclo(0); cursore.value = v; scriviOra(Number(v)); }, ciclo: impostaCiclo, get oraOra() { return oraOra; }, Q };

@@ -3,7 +3,7 @@
 //
 //   import { creaLuce } from './luce.js';
 //   const luce = creaLuce({ scene, renderer, sole, volta, cielo, uniformi: materiali.uniformi, versoSole, alCambio });
-//   luce.imposta(ora);                 l'ora del giorno, da 6 a 24 (dopo il tramonto la luce delle ombre è quella della luna)
+//   luce.imposta(ora);                 l'ora del giorno, da 0 a 24 (dal tramonto all'alba la luce delle ombre è quella della luna)
 //   luce.nebbia(true);                 la nebbia sale in un paio di secondi (luce.nebbia(true, true): subito)
 //   luce.aggiorna(dt, camera);         ogni fotogramma: porta avanti il passaggio e regola la nebbia sull'altezza di chi guarda
 //

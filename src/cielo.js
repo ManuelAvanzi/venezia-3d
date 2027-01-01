@@ -97,12 +97,12 @@ export function creaCielo({ scene, leggero, alCarico }) {
 
   return {
     cupola, uniformi: U, orizzonte: new THREE.Color(), zenit: new THREE.Color(), velo: new THREE.Color(), tramonto: 0, crepuscolo: 0,
-    // la luna: dov'è (sale da sud-est verso sud fra le otto di sera e mezzanotte), quanto è accesa, e quanto è fonda la notte
+    // la luna: dov'è (sale da sud-est verso sud fra le otto di sera e mezzanotte, poi scende verso sud-ovest fino all'alba), quanto è accesa, e quanto è fonda la notte
     luna: new THREE.Vector3(0.6, 0.4, 0.7).normalize(), lunaSu: 0, fonda: 0,
     // versoSole: direzione del sole; el: la sua altezza in radianti; su: 0 notte .. 1 giorno; nebbia: 0 sereno .. 1 nebbia di laguna.
     // Torna il colore della foschia all'orizzonte (quello da dare alla nebbia della scena).
     imposta(versoSole, el, su, nebbia = 0, ora = 12) {
-      { const o = Math.min(24, Math.max(17, ora)), az = (-56 + (o - 20) * 10) * Math.PI / 180, e = (13 + (o - 20) * 3) * Math.PI / 180; /* bassa sul bacino: la sua striscia sull'acqua è lunga */
+      { const o = ora < 12 ? Math.min(31, ora + 24) : Math.max(17, ora), az = (-56 + (o - 20) * 10) * Math.PI / 180, e = (o <= 24 ? 13 + (o - 20) * 3 : 25 - (o - 24) * 2.6) * Math.PI / 180; /* le ore dopo mezzanotte contano come 24 + ora: la notte è una sola */ /* bassa sul bacino: la sua striscia sull'acqua è lunga */
         this.luna.set(-Math.sin(az) * Math.cos(e), Math.sin(e), Math.cos(az) * Math.cos(e)).normalize();
         this.lunaSu = LISCIO(-el, 0.03, 0.2); this.fonda = LISCIO(-el, 0.12, 0.36);
         U.uLuna.value.set(this.luna.x, this.luna.y, this.luna.z, this.lunaSu); U.uFonda.value = this.fonda; }
