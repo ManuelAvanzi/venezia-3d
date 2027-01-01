@@ -21,8 +21,8 @@ import { creaMateriali } from './materiali.js';
 import { Vita, TINTE_AUTO } from './vita.js';
 import { Piedi, Barca, barcaSemplice } from './giro.js';
 import { Bici } from './bici.js';
-import { Drone } from './drone.js';
-import { SPIRITI } from './spiriti.js';
+import { Drone, VOLO } from './drone.js';
+import { SPIRITI, REGOLE } from './spiriti.js';
 
 // ---------- profilo di qualità ----------
 const par = new URLSearchParams(location.search);
@@ -289,7 +289,7 @@ function impostaModo(nuovo) {
   const prima = modo; modo = nuovo; inBici = modo === 'bici'; inBarca = modo === 'barca'; inDrone = modo === 'drone'; dentro = inBici || inBarca; fermaVolo();
   document.body.classList.toggle('dentro', dentro); document.body.classList.toggle('drone', inDrone);
   for (const b of modiBtn) b.setAttribute('aria-pressed', String(b.dataset.modo === modo));
-  cruscottoBici.hidden = modo === 'alto'; quotaVolo.hidden = !inDrone; figureBox.hidden = !inDrone; leve.hidden = !(inDrone && tocco); quotaBtn.hidden = !inDrone || tocco; viaTesto.textContent = '';
+  cruscottoBici.hidden = modo === 'alto'; quotaVolo.hidden = !inDrone; figureBox.hidden = !inDrone; if (!inDrone) { $('volo').hidden = true; $('regola-btn').setAttribute('aria-expanded', 'false'); } leve.hidden = !(inDrone && tocco); quotaBtn.hidden = !inDrone || tocco; viaTesto.textContent = '';
   controlli.enabled = modo === 'alto'; camera.near = modo === 'alto' ? 4 : 0.28; camera.far = modo === 'alto' ? 80000 : 60000; misura();
   if (dentro) parti(qui.x, qui.z, verso);
   else if (inDrone) { const terra = quota(qui.x, qui.z), daTerra = prima === 'bici' || prima === 'barca'; drone.metti(qui.x, daTerra ? terra + 5 : Math.max(terra + 32, tessere.tetto(qui.x, qui.z) + 8), qui.z, verso, daTerra ? -0.12 : -0.32); }
@@ -332,9 +332,9 @@ function comandiDrone() {
   cDrone.corsa = k('ShiftLeft') || k('ShiftRight') || (tLevaFondo && performance.now() - tLevaFondo > 450) ? 1 : 0; // Maiusc tenuto premuto: si accelera
   return cDrone;
 }
-// la figura che vola: la scelgono i sei pulsanti a sinistra (o il tasto G), e resta scritta nel browser
-const figureBox = $('figure'), figureBtn = [...figureBox.querySelectorAll('button')];
-function impostaFigura(nome, scrivi = true) { nome = drone.scegli(nome); for (const b of figureBtn) b.setAttribute('aria-checked', String(b.dataset.figura === nome)); if (scrivi) try { localStorage.setItem('venezia-figura', nome); } catch {} return nome; }
+// la figura che vola: la scelgono i tre pulsanti a sinistra (o il tasto G), e resta scritta nel browser
+const figureBox = $('figure'), figureBtn = [...figureBox.querySelectorAll('button[data-figura]')]; let aggiornaPannelloVolo = null;
+function impostaFigura(nome, scrivi = true) { nome = drone.scegli(nome); for (const b of figureBtn) b.setAttribute('aria-checked', String(b.dataset.figura === nome)); if (scrivi) try { localStorage.setItem('venezia-figura', nome); } catch {} aggiornaPannelloVolo?.(); return nome; }
 for (const b of figureBtn) b.addEventListener('click', e => { impostaFigura(b.dataset.figura); e.currentTarget.blur(); });
 impostaFigura(par.get('figura') ?? (() => { try { return localStorage.getItem('venezia-figura'); } catch { return null; } })() ?? 'musica', false);
 tela.addEventListener('pointerdown', e => { if (!inBarca && !(inBici && e.pointerType !== 'mouse')) return; dito.giu = true; dito.x0 = dito.x = e.clientX; dito.y0 = dito.y = e.clientY; try { tela.setPointerCapture(e.pointerId); } catch {} });
@@ -467,6 +467,40 @@ iniziali.addEventListener('click', () => { valori[stile] = STILI[stile].p.map(([
 addEventListener('keydown', e => { if (e.code === 'Escape') apriStili(false); });
 if (par.get('stile')) impostaStile(par.get('stile'));
 
+// ---------- le regolazioni del volo: un pannello di cursori in quattro gruppi, uno alla volta. Telo, camera e luce valgono per la figura
+// che vola (ognuna tiene i suoi valori, in spiriti.js); il volo vale per tutte (drone.js). I valori restano scritti nel browser
+// (venezia-volo); «Copia valori» li mette negli appunti come testo, per farne i valori di partenza.
+const GRUPPI = { telo: REGOLE.telo, volo: VOLO, camera: REGOLE.camera, luce: REGOLE.luce }, LIMITI = Object.fromEntries(Object.values(GRUPPI).flat().map(([k, , a, b]) => [k, [a, b]]));
+const pannelloVolo = $('volo'), regolaBtn = $('regola-btn'), gruppiBtn = [...document.querySelectorAll('#volo-gruppi button')], voloRegola = $('volo-regola'), voloPer = $('volo-per'), copiaBtn = $('volo-copia'), voloTesto = $('volo-testo'); let gruppoVolo = 'telo';
+const parVolo = g => g === 'volo' ? drone : drone.spiriti[drone.figura]; // chi tiene i valori di un gruppo (par e iniziali)
+const mettiValori = (par, v) => { if (!v || typeof v !== 'object') return; for (const k in par) { const x = Number(v[k]); if (v[k] != null && Number.isFinite(x)) par[k] = Math.min(LIMITI[k][1], Math.max(LIMITI[k][0], x)); } };
+const valoriVolo = () => ({ volo: { ...drone.par }, figure: Object.fromEntries(SPIRITI.map(n => [n, { ...drone.spiriti[n].par }])) });
+const scriviVolo = () => { try { localStorage.setItem('venezia-volo', JSON.stringify(valoriVolo())); } catch {} };
+try { const v = JSON.parse(localStorage.getItem('venezia-volo') ?? 'null'); if (v) { mettiValori(drone.par, v.volo); for (const n of SPIRITI) mettiValori(drone.spiriti[n].par, v.figure?.[n]); } } catch {}
+const cifre = x => (Math.round(x * 100) / 100).toLocaleString('it-IT', { maximumFractionDigits: 2 });
+function disegnaVolo() { const chi = parVolo(gruppoVolo); voloRegola.textContent = ''; voloPer.textContent = gruppoVolo === 'volo' ? 'Vale per tutte le figure.' : 'Vale per: ' + chi.nome + '.';
+  for (const [k, nome, min, max] of GRUPPI[gruppoVolo]) { if (!(k in chi.par)) continue; const l = document.createElement('label'), t = document.createElement('span'), o = document.createElement('output'), c = document.createElement('input');
+    t.append(nome, o); o.textContent = cifre(chi.par[k]); c.type = 'range'; c.min = min; c.max = max; c.step = max - min > 5 ? 0.1 : 0.01; c.value = chi.par[k];
+    c.addEventListener('input', () => { chi.par[k] = Math.round(Number(c.value) * 1000) / 1000; o.textContent = cifre(chi.par[k]); }); c.addEventListener('change', () => { scriviVolo(); c.blur(); }); /* senza, il cursore si tiene la tastiera e i tasti di volo non rispondono */
+    l.append(t, c); voloRegola.append(l); }
+  for (const b of gruppiBtn) b.setAttribute('aria-checked', String(b.dataset.gruppo === gruppoVolo)); }
+// come quello degli stili, resta aperto mentre si vola, così si regola guardando; se ne tiene aperto uno solo
+const apriVolo = si => { pannelloVolo.hidden = !si; voloTesto.hidden = true; regolaBtn.setAttribute('aria-expanded', String(si)); if (si) { apriStili(false); disegnaVolo(); } };
+regolaBtn.addEventListener('click', e => { apriVolo(pannelloVolo.hidden); e.currentTarget.blur(); });
+$('chiudi-volo').addEventListener('click', () => apriVolo(false));
+stileBtn.addEventListener('click', () => { if (!menuStili.hidden) apriVolo(false); });
+for (const b of gruppiBtn) b.addEventListener('click', e => { gruppoVolo = b.dataset.gruppo; disegnaVolo(); e.currentTarget.blur(); });
+$('volo-iniziali').addEventListener('click', e => { const chi = parVolo(gruppoVolo); for (const [k] of GRUPPI[gruppoVolo]) if (k in chi.iniziali) chi.par[k] = chi.iniziali[k]; disegnaVolo(); scriviVolo(); e.currentTarget.blur(); });
+copiaBtn.addEventListener('click', async () => { const testo = 'Venezia 3D, regolazioni del volo: ' + JSON.stringify(valoriVolo()); let fatto = false;
+  try { await navigator.clipboard.writeText(testo); fatto = true; } catch { try { const a = document.createElement('textarea'); a.value = testo; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); fatto = document.execCommand('copy'); a.remove(); } catch {} }
+  // dove gli appunti non sono permessi, il testo compare in un campo da cui si copia a mano
+  voloTesto.hidden = fatto; if (!fatto) { voloTesto.value = testo; voloTesto.focus(); voloTesto.select(); } else copiaBtn.blur();
+  copiaBtn.textContent = fatto ? 'Copiato' : 'Testo qui sotto'; setTimeout(() => { copiaBtn.textContent = 'Copia valori'; }, 1800); });
+addEventListener('keydown', e => { if (e.code === 'Escape') apriVolo(false); });
+aggiornaPannelloVolo = () => { if (!pannelloVolo.hidden) disegnaVolo(); };
+// dal codice: regolaVolo('vento', 0.1) cambia un valore della figura che vola (o del volo, se la chiave è sua)
+const regolaVolo = (chiave, valore, figura = drone.figura) => { const chi = VOLO.some(([k]) => k === chiave) ? drone : drone.spiriti[figura]; if (!chi || !(chiave in chi.par)) return null; mettiValori(chi.par, { [chiave]: valore }); aggiornaPannelloVolo(); return chi.par[chiave]; };
+
 // ---------- ombre: un riquadro che segue lo sguardo e si allarga salendo ----------
 const dx = new THREE.Vector3(), su = new THREE.Vector3(), bersaglio = new THREE.Vector3(), centroOmbra = new THREE.Vector3(); let mezzoOmbra = 0;
 function ombre(dist, centro = controlli.target) {
@@ -592,4 +626,4 @@ function cruscotto() {
   for (const o of spenti) o.visible = false;
   const una = () => { const t = immagini.pop(); if (!t) return; try { renderer.initTexture(t); } catch {} setTimeout(una, 40); }; setTimeout(una, 600); }
 quadro();
-window.__venezia = { impostaFigura, THREE, scene, camera, controlli, tessere, renderer, vola, quota, piedi, bici, barca, drone, acqua, verde: verde3d, get folla() { return folla; }, get luoghiFatti() { return luoghiFatti; }, vita, vivi, suoni, materiali, cambiaModo, impostaModo, get modo() { return modo; }, schedaGrafica, vicini, modelli, compositore, passoAO, set occlusione(v) { conAO = v && !!compositore; provataAO = true; lenti = -1e6; misura(); }, get occlusione() { return conAO; }, tasti, luoghi: indice.monumenti, stile: impostaStile, regolaStile, get stileOra() { return stile; }, get stiliValori() { return valori; }, mostraComandi, ora: v => { cursore.value = v; mostraOra(); }, Q };
+window.__venezia = { impostaFigura, regolaVolo, get voloValori() { return valoriVolo(); }, THREE, scene, camera, controlli, tessere, renderer, vola, quota, piedi, bici, barca, drone, acqua, verde: verde3d, get folla() { return folla; }, get luoghiFatti() { return luoghiFatti; }, vita, vivi, suoni, materiali, cambiaModo, impostaModo, get modo() { return modo; }, schedaGrafica, vicini, modelli, compositore, passoAO, set occlusione(v) { conAO = v && !!compositore; provataAO = true; lenti = -1e6; misura(); }, get occlusione() { return conAO; }, tasti, luoghi: indice.monumenti, stile: impostaStile, regolaStile, get stileOra() { return stile; }, get stiliValori() { return valori; }, mostraComandi, ora: v => { cursore.value = v; mostraOra(); }, Q };

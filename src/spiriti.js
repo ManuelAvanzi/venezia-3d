@@ -1,15 +1,13 @@
-// Venezia 3D: le figure che volano (al posto del drone). Sei spiriti legati alla città e alla sua storia, fatti in codice:
-//   musica     la musica fatta visibile: un lungo nastro di pentagramma che il vento porta, piega e fa sventolare
-//   gondola    una gondola di lacca scura dagli orli di luce, col ferro di prua dorato e il remo che voga da solo
-//   tessere    uno sciame di tessere d'oro dei mosaici di San Marco, che vola come uno stormo
-//   gonfalone  un drappo rosso e oro con le sei code dei sestieri
+// Venezia 3D: le figure che volano (al posto del drone). Tre spiriti legati alla città e alla sua storia, fatti in codice:
+//   musica     la musica fatta visibile: un lungo nastro di pentagramma
+//   tessere    una fascia di mosaico: le tessere d'oro di San Marco in file ordinate, con gli orli e la coda che si sfaldano
 //   merletto   un velo di merletto di Burano, bianco e traforato
-//   onda       un'onda di laguna che si è alzata dall'acqua e vola, con la schiuma e le gocce
-// Ogni figura ha: un gruppo (il corpo, che sta nel perno di chi vola: il davanti è +x), ciò che lascia nel mondo (teli, scie) e aggiorna(st),
-// con st = { dt, t, pos, vel, dir, passo (quanto corre, da 0 a 1), corsa (Maiusc), sera, scala (punti schermo per metro a un metro),
+// Ogni figura ha: un gruppo (il corpo, che sta nel perno di chi vola: il davanti è +x), ciò che lascia nel mondo (teli, scie), le sue
+// regolazioni (par: i valori dei cursori del pannello; iniziali: quelli di partenza) e aggiorna(st), con
+// st = { dt, t, pos, vel, dir, passo (quanto corre, da 0 a 1), corsa (Maiusc), sera, scala (punti schermo per metro a un metro),
 // becc, rollio, suolo (la quota di ciò che c'è sotto un punto, o nullo quando si vola alti) }.
-// I teli (nastro, gonfalone, merletto) e le spine dello sciame e dell'onda sono catene di nodi con una fisica vera: li porta il vento,
-// hanno inerzia (in virata la coda allarga e il telo si incurva) e sventolano tanto più svelti quanto più forte è l'aria che li investe.
+// I teli sono catene di nodi che restano sulla strada fatta da chi vola: in curva il telo disegna la curva, poi si distende piano.
+// Il vento li sposta appena (quanto, lo dice il cursore), l'aria che li investe li fa ondeggiare.
 import * as THREE from 'three';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -18,8 +16,6 @@ let morbido = null;
 const MORBIDO = () => morbido ??= tela(64, 64, c => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.22, 'rgba(255,255,255,0.55)'); g.addColorStop(0.55, 'rgba(255,255,255,0.14)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
 // una materia che fa luce da sé: non prende ombre né nebbia, e non passa dalla curva dei toni
 const lume = (colore, opacita = 1, extra = {}) => new THREE.MeshBasicMaterial({ color: colore, transparent: opacita < 1, opacity: opacita, toneMapped: false, fog: false, ...extra });
-const velo = (colore, opacita, extra = {}) => lume(colore, opacita, { transparent: true, depthWrite: false, side: THREE.DoubleSide, ...extra });
-const acceso = (colore, opacita) => velo(colore, opacita, { blending: THREE.AdditiveBlending });
 function alone(colore, grande) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: MORBIDO(), color: colore, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false })); s.scale.setScalar(grande); s.userData.grande = grande; return s; }
 const pezzo = (g, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
 
@@ -44,44 +40,65 @@ const caso = (a = 1) => (Math.random() - 0.5) * 2 * a;
 const SOLE = new THREE.Vector3(0.37, 0.82, 0.43).normalize(), SU = V(0, 1, 0);
 
 // ---------- il vento ----------
-// Una bora leggera: soffia verso sud-ovest, a raffiche, gira piano e cambia un poco da punto a punto (è questo a piegare i teli a esse).
-const W = { x: 0, y: 0, z: 0 };
+// Una bora leggera: soffia verso sud-ovest, a raffiche, gira piano e cambia un poco da punto a punto. SOFFIO è quanto ne arriva ai teli
+// (il cursore «Vento» della figura che vola): a zero l'aria è ferma e il telo resta esattamente sulla strada fatta.
+const W = { x: 0, y: 0, z: 0 }; let SOFFIO = 1;
 function vento(x, y, z, t) {
   const a = 2.36 + 0.35 * Math.sin(t * 0.07) + 0.2 * Math.sin(t * 0.19 + 1), f = 2.4 + 0.9 * Math.sin(t * 0.31) + 0.6 * Math.sin(t * 0.83 + 2);
   const ca = Math.cos(a), sa = Math.sin(a), tr = Math.sin(x * 0.33 + z * 0.21 + t * 0.9) + 0.6 * Math.sin(x * 0.85 - z * 0.7 - t * 1.7);
-  W.x = ca * f - sa * tr; W.z = sa * f + ca * tr; W.y = 0.4 * Math.sin(x * 0.45 + z * 0.4 + y * 0.6 + t * 1.3); return W;
+  W.x = (ca * f - sa * tr) * SOFFIO; W.z = (sa * f + ca * tr) * SOFFIO; W.y = 0.4 * Math.sin(x * 0.45 + z * 0.4 + y * 0.6 + t * 1.3) * SOFFIO; return W;
 }
-// L'aria che investe chi vola: il vento meno la sua velocità. Da qui vengono la forza con cui i teli sventolano e il passo delle onde.
+// L'aria che investe chi vola: il vento meno la sua velocità. Da qui vengono la forza con cui i teli ondeggiano e il passo delle onde.
 class Aria {
   constructor() { this.U = 0; this.fase = 0; this.forza = 0; }
-  aggiorna(st) { const w = vento(st.pos.x, st.pos.y, st.pos.z, st.t), u = Math.hypot(w.x - st.vel.x, w.y - st.vel.y, w.z - st.vel.z);
-    this.U += (u - this.U) * (1 - Math.exp(-st.dt * 3)); this.fase += st.dt * Math.min(0.9 + 0.5 * this.U, 8.5); this.forza = Math.min(1, 0.25 + this.U / 6); }
+  aggiorna(st, ritmo = 1) { const w = vento(st.pos.x, st.pos.y, st.pos.z, st.t), u = Math.hypot(w.x - st.vel.x, w.y - st.vel.y, w.z - st.vel.z);
+    this.U += (u - this.U) * (1 - Math.exp(-st.dt * 3)); this.fase += st.dt * Math.min(0.9 + 0.5 * this.U, 8.5) * ritmo; this.forza = Math.min(1, 0.3 + this.U / 6); }
 }
+// Le regolazioni: per ogni cursore la chiave, il nome, il minimo e il massimo. Telo, camera e luce valgono per figura (una figura mostra
+// solo le chiavi che ha nel suo «par»); quelle del volo stanno in drone.js e valgono per tutte.
+export const REGOLE = {
+  telo: [['vento', 'Vento', 0, 1.5], ['rigido', 'Rigidezza', 0, 1], ['slancio', 'Slancio in curva', 0, 1], ['peso', 'Peso', 0, 1.5], ['onde', 'Onde', 0, 2.5], ['ritmo', 'Ritmo delle onde', 0.2, 3], ['lungo', 'Lunghezza', 0.3, 1.8], ['largo', 'Larghezza', 0.5, 1.7]],
+  camera: [['dist', 'Distanza', 2.5, 16], ['alta', 'Altezza', 0, 0.8], ['ritardo', 'Ritardo in virata', 0, 0.8], ['piega', 'Inclinazione', 0, 0.6]],
+  luce: [['punta', 'Chiarore in punta', 0, 3], ['pozza', 'Luce al suolo', 0, 2], ['scia', 'Scia', 0, 3], ['luce', 'Luminosità', 0.5, 1.6]],
+};
+// dai cursori al telo. Slancio: quanto prosegue per dove andava (a zero segue la strada fatta come su un binario, in alto la coda allarga in
+// curva). Rigidezza: quanto in fretta si distende (a zero tiene la forma della strada finché l'aria non la disfa, a uno sta teso dietro e
+// gira tutto insieme). Peso: la velocità con cui scende, in decimi di metro al secondo per ogni quarto di cursore.
+function fisica(telo, par, base = 0) { SOFFIO = par.vento; telo.slancio = 0.62 * Math.min(1, par.slancio) ** 0.6; /* oltre 0,62 il telo si accartoccia: il cursore si ferma lì */ telo.rigido = base + 14 * par.rigido ** 2; telo.cade = 0.4 * par.peso; }
+const fra = (x, a, b) => x < a ? a : x > b ? b : x;
 
 // ---------- il telo ----------
-// K fili affiancati di N nodi, a passo fisso. La prima riga sta alle ancore; ogni altro nodo è portato dall'aria (va verso la velocità del vento),
-// pesa appena, l'aria lo frena di taglio più che di filo, e resta a un passo dal nodo che lo precede: così la coda segue con la sua inerzia, allarga in virata e da fermi si stende sottovento.
-// Dove «lega» è positivo i fili vicini si tengono alla distanza «largo» (è un telo solo); dove è zero ogni filo va per conto suo (le code).
+// K fili affiancati di N nodi, a passo fisso. La prima riga sta alle ancore; ogni altro nodo resta dov'è nel mondo e viene tirato dal nodo
+// che lo precede, a un passo di distanza: così il telo sta sulla strada fatta da chi vola, e in curva disegna la curva. Su questo si
+// aggiungono, piccoli: l'aria che lo porta con sé (il vento), il peso che lo fa scendere, lo slancio (prosegue un poco per dove andava, e in
+// curva la coda allarga) e la rigidezza (ogni nodo tende a stare sul prolungamento dei due davanti: il telo si distende).
+// Non c'è una velocità che si accumula: lo slancio usa la velocità vista negli ultimi istanti, ammorbidita e con un tetto, quindi il telo
+// non frusta mai (la versione con le forze frustava appena si toglieva attrito).
+// Dove «lega» è positivo i fili vicini si tengono alla distanza «largo» (è un telo solo); dove è zero ogni filo va per conto suo.
 class Telo {
   constructor(K, N, passo, o = {}) {
-    this.K = K; this.N = N; this.P = passo; this.aria = o.aria ?? 2.4; this.peso = o.peso ?? 0.4; this.largo = o.largo ?? null; this.lega = o.lega ?? null; this.teso = o.teso ?? 0.8; this.smorza = o.smorza ?? 3; this.taglio = o.taglio ?? 16; this.w = new Float32Array(K * 3);
-    this.p = new Float32Array(K * N * 3); this.v = new Float32Array(K * N * 3); this.a0 = new Float32Array(K * 3); this.r = new Float32Array(K * 3); this.pronto = false;
+    this.K = K; this.N = N; this.P = passo; this.slancio = 0.4; this.rigido = 0.3; this.cade = 0.1; this.largo = o.largo ?? null; this.lega = o.lega ?? null; this.teso = o.teso ?? 0.8; this.M = Math.max(N, o.max ?? N); /* i nodi che può arrivare ad avere (la lunghezza si regola) */
+    this.p = new Float32Array(K * this.M * 3); this.v = new Float32Array(K * this.M * 3); this.a0 = new Float32Array(K * 3); this.r = new Float32Array(K * 3); this.pronto = false;
   }
   riparti() { this.pronto = false; }
+  // cambia la lunghezza: i nodi nuovi proseguono la coda
+  lunghi(n) { n = Math.max(6, Math.min(this.M, Math.round(n))); const { p, v } = this, R = this.K * 3; if (this.pronto) for (let o = this.N * R; o < n * R; o++) { p[o] = 2 * p[o - R] - p[o - 2 * R]; v[o] = v[o - R]; } this.N = n; return n; }
   muovi(dt, t, anc, fx, fz, suolo) {
-    const { K, N, P, p, v, a0, r, w: aria } = this, R = K * 3;
+    const { K, N, P, p, v, a0, r } = this, R = K * 3;
     if (!this.pronto || dt > 0.25) { // disteso dietro, fermo
-      for (let i = 0; i < N; i++) for (let k = 0; k < K; k++) { const o = (i * K + k) * 3; p[o] = anc[k * 3] - fx * i * P; p[o + 1] = anc[k * 3 + 1]; p[o + 2] = anc[k * 3 + 2] - fz * i * P; }
+      const stretto = K > 1 ? Math.hypot(anc[3] - anc[0], anc[4] - anc[1], anc[5] - anc[2]) : 0; // già largo quanto deve: se partisse stretto, ai primi quadri si aprirebbe di scatto
+      for (let i = 0; i < this.M; i++) for (let k = 0; k < K; k++) { const o = (i * K + k) * 3, e = this.lega && this.lega(i) > 0 ? (k - (K - 1) / 2) * (this.largo(i) - stretto) : 0; p[o] = anc[k * 3] - fx * i * P - fz * e; p[o + 1] = anc[k * 3 + 1]; p[o + 2] = anc[k * 3 + 2] - fz * i * P + fx * e; }
       v.fill(0); a0.set(anc); this.pronto = true; return; }
     if (dt <= 0) return;
     let mossa = 0; for (let k = 0; k < R; k += 3) mossa = Math.max(mossa, Math.hypot(anc[k] - a0[k], anc[k + 1] - a0[k + 1], anc[k + 2] - a0[k + 2]));
-    const giri = Math.min(6, Math.max(1, Math.ceil(mossa / (P * 2)))), h = dt / giri, ka = 1 - Math.exp(-h * this.aria), g = this.peso * h, sm = 1 - Math.exp(-h * this.smorza), kt = 1 - Math.exp(-h * this.taglio);
+    const giri = Math.min(6, Math.max(1, Math.ceil(mossa / (P * 2)))), h = dt / giri, ks = this.slancio, kr = 1 - Math.exp(-h * this.rigido), cade = this.cade, kv = 1 - Math.exp(-h / 0.12), tetto = mossa / dt * 1.1 + 2.5;
     for (let q = 1; q <= giri; q++) { const f = q / giri;
       for (let k = 0; k < R; k++) { v[k] = (anc[k] - a0[k]) / dt; p[k] = a0[k] + (anc[k] - a0[k]) * f; }
-      for (let i = 1; i < N; i++) { const b = i * R, u = b - R;
-        for (let k = 0; k < R; k += 3) { const o = b + k, w = vento(p[o], p[o + 1], p[o + 2], t); // l'aria lo porta con sé
-          const vx = v[o] + (w.x - v[o]) * ka, vy = v[o + 1] + (w.y - v[o + 1]) * ka - g, vz = v[o + 2] + (w.z - v[o + 2]) * ka;
-          r[k] = p[o] + vx * h; r[k + 1] = p[o + 1] + vy * h; r[k + 2] = p[o + 2] + vz * h; aria[k] = w.x; aria[k + 1] = w.y; aria[k + 2] = w.z; }
+      for (let i = 1; i < N; i++) { const b = i * R, u = b - R, u2 = u - R;
+        for (let k = 0; k < R; k += 3) { const o = b + k, w = vento(p[o], p[o + 1], p[o + 2], t); // l'aria lo porta, il peso lo abbassa, lo slancio lo fa proseguire
+          let x = p[o] + (w.x + v[o] * ks) * h, y = p[o + 1] + (w.y + v[o + 1] * ks - cade) * h, z = p[o + 2] + (w.z + v[o + 2] * ks) * h;
+          if (i > 1) { x += (2 * p[u + k] - p[u2 + k] - x) * kr; y += (2 * p[u + k + 1] - p[u2 + k + 1] - y) * kr; z += (2 * p[u + k + 2] - p[u2 + k + 2] - z) * kr; } // la rigidezza: verso il prolungamento dei due nodi davanti
+          r[k] = x; r[k + 1] = y; r[k + 2] = z; }
         const lg = this.lega ? this.lega(i) : 0;
         if (lg > 0) { const L = this.largo(i); // la larghezza del telo
           for (let giro = 0; giro < 2; giro++) for (let k = 3; k < R; k += 3) { const dx = r[k] - r[k - 3], dy = r[k + 1] - r[k - 2], dz = r[k + 2] - r[k - 1], l = Math.hypot(dx, dy, dz) || 1e-6, c = (l - L) / l * 0.5 * lg;
@@ -91,11 +108,8 @@ class Telo {
         for (let k = 0; k < R; k += 3) { const o = b + k, a = u + k, dx = r[k] - p[a], dy = r[k + 1] - p[a + 1], dz = r[k + 2] - p[a + 2], s = P / (Math.hypot(dx, dy, dz) || 1e-6); // la lunghezza del filo
           const x = p[a] + dx * s, z = p[a + 2] + dz * s; let y = p[a + 1] + dy * s;
           if (suolo) { const q = suolo(x, z); if (y < q && q - y < 1.5) y = q; } else if (y < 0.06) y = 0.06; // non entra nel suolo né nell'acqua
-          let nx = (x - p[o]) / h * 0.992, ny = (y - p[o + 1]) / h * 0.992, nz = (z - p[o + 2]) / h * 0.992; nx += (v[a] - nx) * sm; ny += (v[a + 1] - ny) * sm; nz += (v[a + 2] - nz) * sm; /* l'attrito interno: ogni nodo tende alla velocità di quello che lo precede, e il telo non si accartoccia */
-          { const ux = (x - p[a]) / P, uy = (y - p[a + 1]) / P, uz = (z - p[a + 2]) / P, rx = aria[k] - nx, ry = aria[k + 1] - ny, rz = aria[k + 2] - nz, lungo = rx * ux + ry * uy + rz * uz; /* l'aria frena di taglio molto più che di filo: un telo scivola lungo se stesso, ma a sbattere di traverso fa fatica (senza, la coda frusta) */
-            nx += (rx - ux * lungo) * kt; ny += (ry - uy * lungo) * kt; nz += (rz - uz * lungo) * kt; }
-          { const ex = nx - v[a], ey = ny - v[a + 1], ez = nz - v[a + 2], e = Math.hypot(ex, ey, ez); if (e > 5) { const c = 5 / e; nx = v[a] + ex * c; ny = v[a + 1] + ey * c; nz = v[a + 2] + ez * c; } } // nessun anello gira attorno al precedente più svelto di così
-          const n = Math.hypot(nx, ny, nz); if (n > 140) { nx *= 140 / n; ny *= 140 / n; nz *= 140 / n; }
+          // la velocità vista: quella del passo appena fatto, ammorbidita nel tempo e mai più svelta di chi vola (più un poco)
+          let nx = v[o] + ((x - p[o]) / h - v[o]) * kv, ny = v[o + 1] + ((y - p[o + 1]) / h - v[o + 1]) * kv, nz = v[o + 2] + ((z - p[o + 2]) / h - v[o + 2]) * kv; const n = Math.hypot(nx, ny, nz); if (n > tetto) { nx *= tetto / n; ny *= tetto / n; nz *= tetto / n; }
           v[o] = nx; v[o + 1] = ny; v[o + 2] = nz; p[o] = x; p[o + 1] = y; p[o + 2] = z; }
       }
     }
@@ -118,8 +132,9 @@ const tg = V(0, 0, 0), lato = V(0, 0, 0), nor = V(0, 0, 0), q = V(0, 0, 0), m = 
 
 // ---------- il nastro di musica ----------
 function musica(scene) {
-  const g = new THREE.Group(), N = 132, P = 0.11, LARGO = 0.36; // centotrentadue nodi: il nastro è lungo quattordici metri e mezzo
-  const telo = new Telo(1, N, P, { aria: 7, peso: 0.32, smorza: 5 }), aria = new Aria(), anc = new Float32Array(3);
+  const g = new THREE.Group(), N0 = 132, N = 238, P = 0.11, LARGO = 0.36; // centotrentadue nodi: il nastro è lungo quattordici metri e mezzo (col cursore arriva a ventisei)
+  const par = { vento: 0.25, rigido: 0.15, slancio: 0.3, peso: 0.25, onde: 1, ritmo: 1, lungo: 1, largo: 1, dist: 9.5, alta: 0.12, ritardo: 0.32, piega: 0.18, punta: 1, pozza: 0.3, scia: 1, luce: 1 };
+  const telo = new Telo(1, N0, P, { max: N }), aria = new Aria(), anc = new Float32Array(3);
   // la punta: un grano d'oro e un chiarore appena accennato (la luce è del nastro, non della punta)
   pezzo(g, new THREE.SphereGeometry(0.024, 12, 8), lume('#ffe9b0')); const a1 = alone('#ffd98a', 0.5); g.add(a1);
   // il pentagramma: cinque righe, le stanghette, e le note già scritte sopra
@@ -131,176 +146,93 @@ function musica(scene) {
   righe.wrapS = THREE.RepeatWrapping; righe.anisotropy = 4;
   const pos = new Float32Array(N * 6), nrm = new Float32Array(N * 6), uv = new Float32Array(N * 4), alfa = new Float32Array(N * 2), ind = [];
   for (let i = 0; i < N - 1; i++) { const a = i * 2; ind.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-  for (let i = 0; i < N; i++) { const f = i / (N - 1); alfa[i * 2] = alfa[i * 2 + 1] = Math.min(1, i / 3) * Math.min(1, (1 - f) / 0.1); uv[i * 4] = uv[i * 4 + 2] = i * P / 2.9; uv[i * 4 + 3] = 1; }
+  for (let i = 0; i < N; i++) { uv[i * 4] = uv[i * 4 + 2] = i * P / 2.9; uv[i * 4 + 3] = 1; }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setAttribute('aAlfa', new THREE.BufferAttribute(alfa, 1)); geo.setIndex(ind);
   const mat = stoffa(righe, '#8a6a4a'), nastro = nelMondo(scene, new THREE.Mesh(geo, mat));
+  // la lunghezza: quanti nodi, dove sfuma la coda, quanto se ne disegna
+  const taglia = n => { n = telo.lunghi(n); for (let i = 0; i < n; i++) alfa[i * 2] = alfa[i * 2 + 1] = Math.min(1, i / 3) * Math.min(1, (n - 1 - i) / ((n - 1) * 0.1)); geo.attributes.aAlfa.needsUpdate = true; geo.setDrawRange(0, (n - 1) * 6); }; taglia(N0);
   const notaT = tela(64, 64, c => { c.shadowColor = 'rgba(60,34,14,0.9)'; c.shadowBlur = 5; c.fillStyle = '#fff'; c.save(); c.translate(24, 47); c.rotate(-0.35); c.beginPath(); c.ellipse(0, 0, 11, 8, 0, 0, Math.PI * 2); c.fill(); c.restore(); c.fillRect(32.5, 11, 3.4, 36); c.beginPath(); c.moveTo(34, 11); c.quadraticCurveTo(54, 18, 47, 36); c.quadraticCurveTo(48, 24, 34, 21); c.fill(); });
   const note = new Scia(scene, 40, notaT, '#ffe9b8', false); let resto = 0;
-  return { nome: 'Nastro di musica', gruppo: g, colore: '#ffd98a', assetto: 0.15, camera: 7, pozza: 0.3, scie: [note], mondo: [nastro],
+  return { nome: 'Nastro di musica', gruppo: g, colore: '#ffd98a', assetto: 0.15, par, iniziali: { ...par }, scie: [note], mondo: [nastro],
     riparti() { telo.riparti(); },
-    aggiorna(st) { const fx = Math.cos(st.dir), fz = -Math.sin(st.dir), p = telo.p;
-      a1.material.opacity = 0.12 + 0.2 * st.sera; aria.aggiorna(st);
+    aggiorna(st) { const fx = Math.cos(st.dir), fz = -Math.sin(st.dir), p = telo.p, vuole = fra(Math.round(N0 * par.lungo), 6, telo.M); if (vuole !== telo.N) taglia(vuole);
+      const N = telo.N; a1.material.opacity = Math.min(1, (0.12 + 0.2 * st.sera) * par.punta); fisica(telo, par); aria.aggiorna(st, par.ritmo);
       anc[0] = st.pos.x; anc[1] = st.pos.y; anc[2] = st.pos.z; telo.muovi(st.dt, st.t, anc, fx, fz, st.suolo);
       // la pelle: la larghezza sta di piatto e si torce con l'aria; le onde corrono dalla punta alla coda, tanto più svelte quanto più tira
-      const F = aria.forza, fa = aria.fase;
+      const F = aria.forza * par.onde, fa = aria.fase, LW = LARGO * par.largo;
       for (let i = 0; i < N; i++) { const o = i * 3, a = Math.max(0, i - 1) * 3, b = Math.min(N - 1, i + 1) * 3, f = i / (N - 1), ent = Math.min(1, i / 10);
         tg.set(p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]).normalize(); lato.crossVectors(tg, SU); if (lato.lengthSq() < 1e-3) lato.set(-fz, 0, fx); lato.normalize(); nor.crossVectors(lato, tg);
         const giro = st.rollio * 1.2 * Math.exp(-i * 0.04) + F * ent * (0.8 * Math.sin(i * P * 0.55 - fa * 0.45) + 0.45 * Math.sin(i * P * 1.3 - fa * 0.8 + 2)), cg = Math.cos(giro), sg = Math.sin(giro);
         const onda = F * ent * (0.4 + 0.6 * f) * (0.14 * Math.sin(i * P * 2 - fa) + 0.06 * Math.sin(i * P * 4.3 - fa * 1.8 + 1)), sbanda = F * ent * 0.11 * Math.sin(i * P * 1.1 - fa * 0.6 + 0.7);
         q.copy(lato).multiplyScalar(cg).addScaledVector(nor, sg); m.copy(nor).multiplyScalar(cg).addScaledVector(lato, -sg);
-        const w = LARGO * 0.5 * Math.min(1, 0.1 + i / 7), x = p[o] + nor.x * onda + lato.x * sbanda, y = p[o + 1] + nor.y * onda + lato.y * sbanda, z = p[o + 2] + nor.z * onda + lato.z * sbanda;
+        const w = LW * 0.5 * Math.min(1, 0.1 + i / 7), x = p[o] + nor.x * onda + lato.x * sbanda, y = p[o + 1] + nor.y * onda + lato.y * sbanda, z = p[o + 2] + nor.z * onda + lato.z * sbanda;
         pos.set([x + q.x * w, y + q.y * w, z + q.z * w, x - q.x * w, y - q.y * w, z - q.z * w], i * 6); nrm.set([m.x, m.y, m.z, m.x, m.y, m.z], i * 6); }
-      geo.attributes.position.needsUpdate = geo.attributes.normal.needsUpdate = true; mat.uniforms.uForza.value = 1 + 0.12 * st.sera;
+      geo.attributes.position.needsUpdate = geo.attributes.normal.needsUpdate = true; mat.uniforms.uForza.value = (1 + 0.12 * st.sera) * par.luce;
       // le note si staccano dal nastro, salgono e il vento se le porta via
-      resto += st.dt * (1.2 + st.passo * 5); while (resto > 1) { resto -= 1; const i = (6 + Math.floor(Math.random() * N * 0.6)) * 6, w = vento(pos[i], pos[i + 1], pos[i + 2], st.t); note.emetti(pos[i] + caso(0.05), pos[i + 1] + 0.08, pos[i + 2] + caso(0.05), w.x * 0.5 + caso(0.12), 0.2 + Math.random() * 0.22, w.z * 0.5 + caso(0.12), 0.17 + Math.random() * 0.1, 1.6 + Math.random() * 1.4); }
+      resto += st.dt * (1.2 + st.passo * 5) * par.scia; while (resto > 1) { resto -= 1; const i = (6 + Math.floor(Math.random() * N * 0.6)) * 6, w = vento(pos[i], pos[i + 1], pos[i + 2], st.t); note.emetti(pos[i] + caso(0.05), pos[i + 1] + 0.08, pos[i + 2] + caso(0.05), w.x * 0.5 + caso(0.12), 0.2 + Math.random() * 0.22, w.z * 0.5 + caso(0.12), 0.17 + Math.random() * 0.1, 1.6 + Math.random() * 1.4); }
       note.mat.uniforms.uForza.value = 0.95; note.aggiorna(st.dt, st.scala); } };
 }
 
-// ---------- la gondola ----------
-function gondola(scene) {
-  const g = new THREE.Group(), barca = new THREE.Group(); g.add(barca);
-  const L = 1.35, W0 = 0.175, H = 0.13; // lunga due metri e settanta e stretta uno a otto, come quella vera
-  // lo scafo: nero di lacca, con l'orlo che prende luce. Le sezioni sono a fondo piatto; la prua sale piano fino al ferro,
-  // la poppa sale tardi e più alta; e l'asse è un poco incurvato, come nella gondola vera (che è storta per andare dritta con un remo solo)
-  const lacca = new THREE.ShaderMaterial({ uniforms: { uBase: { value: new THREE.Color('#070d1c') }, uOrlo: { value: new THREE.Color('#9bd8ff') }, uSera: { value: 0 } }, side: THREE.DoubleSide, fog: false,
-    vertexShader: 'varying vec3 vN, vO; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vO = -mv.xyz; gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'uniform vec3 uBase, uOrlo; uniform float uSera; varying vec3 vN, vO;\nvoid main() { float f = pow(1.0 - abs(dot(normalize(vN), normalize(vO))), 3.2); gl_FragColor = vec4(mix(uBase, uOrlo, f * (0.55 + 0.35 * uSera)) + uOrlo * (0.015 + 0.05 * uSera), 1.0);\n#include <colorspace_fragment>\n}' });
-  const N = 56, M = 10, pos = [], ind = [], orlo = [[], []];
-  const pieno = s => Math.pow(Math.max(0, 1 - Math.pow(Math.abs(s), 2.4)), 0.8), alza = s => 0.02 + (s > 0 ? 0.3 * Math.pow(s, 3.2) : 0.36 * Math.pow(-s, 4.2)), asse = s => 0.03 * (1 - s * s) - 0.012;
-  const largo = s => W0 * pieno(s) + 0.003, fondo = s => alza(s) - H * Math.pow(pieno(s), 0.8) - 0.012;
-  for (let i = 0; i <= N; i++) { const s = i / N * 2 - 1, w = largo(s), su = alza(s), giu = fondo(s), c = asse(s);
-    for (let j = 0; j <= M; j++) { const a = j / M * Math.PI; pos.push(s * L, su - (su - giu) * Math.pow(Math.sin(a), 0.55), c - Math.cos(a) * w); }
-    orlo[0].push(V(s * L, su, c - w)); orlo[1].push(V(s * L, su, c + w)); }
-  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; ind.push(a, b, a + 1, a + 1, b, b + 1); }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(ind); geo.computeVertexNormals(); pezzo(barca, geo, lacca);
-  const oro = lume('#ffd98a'), oroChiaro = lume('#fff0c4');
-  for (const o of orlo) pezzo(barca, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(o), 64, 0.0075, 5), oro); // i bordi dorati
-  // le coperte di prua e di poppa (appena bombate), e in mezzo il pagliolo col tappeto rosso
-  const striscia = (s0, s1, fy, fw, mat, gobba = 0) => { const P = [], I = [], n = 18; for (let i = 0; i <= n; i++) { const s = s0 + (s1 - s0) * i / n, w = largo(s) * fw, y = fy(s), c = asse(s); P.push(s * L, y, c - w, s * L, y + gobba * w, c, s * L, y, c + w); if (i < n) { const a = i * 3; I.push(a, a + 3, a + 1, a + 1, a + 3, a + 4, a + 1, a + 4, a + 2, a + 2, a + 4, a + 5); } }
-    const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); ge.setIndex(I); ge.computeVertexNormals(); return pezzo(barca, ge, mat); };
-  striscia(0.4, 0.995, s => alza(s) - 0.004, 0.97, lacca, 0.16); striscia(-0.995, -0.5, s => alza(s) - 0.004, 0.97, lacca, 0.16);
-  striscia(-0.5, 0.4, s => alza(s) - H * 0.62, 0.86, lume('#8c1824'));
-  for (const s of [0.4, -0.5]) pezzo(barca, new THREE.BoxGeometry(0.012, 0.012, largo(s) * 1.9), oro, s * L, alza(s), asse(s)); // il filo d'oro dove finiscono le coperte
-  // la poltrona a centro barca (schienale scuro dal bordo d'oro, cuscino rosso) e i due sgabelli
-  { const s = -0.16, y = alza(s) - H * 0.62, c = asse(s); pezzo(barca, new THREE.BoxGeometry(0.17, 0.05, 0.22), lume('#b3202c'), s * L, y + 0.03, c); pezzo(barca, new THREE.BoxGeometry(0.025, 0.14, 0.25), lacca, s * L - 0.1, y + 0.08, c); pezzo(barca, new THREE.BoxGeometry(0.03, 0.014, 0.26), oro, s * L - 0.1, y + 0.155, c);
-    for (const z of [-0.09, 0.09]) pezzo(barca, new THREE.BoxGeometry(0.09, 0.035, 0.06), lume('#b3202c'), s * L + 0.22, y + 0.02, c + z); }
-  // il ferro di prua, ritagliato di profilo: il collo, la testa tonda in avanti (il corno del doge), sei denti davanti (i sestieri) e uno dietro (la Giudecca)
-  { const f = new THREE.Shape(); f.moveTo(0.035, -0.03); let y = 0.075; f.lineTo(0.03, y);
-    for (let k = 0; k < 6; k++) { f.lineTo(0.105, y); f.lineTo(0.105, y + 0.02); f.lineTo(0.034, y + 0.02); y += 0.036; if (k < 5) f.lineTo(0.034, y); }
-    f.lineTo(0.04, 0.3); f.bezierCurveTo(0.09, 0.3, 0.15, 0.33, 0.15, 0.39); f.bezierCurveTo(0.15, 0.46, 0.08, 0.5, 0.02, 0.5); f.bezierCurveTo(-0.03, 0.5, -0.05, 0.46, -0.045, 0.42);
-    f.lineTo(-0.012, 0.25); f.lineTo(-0.075, 0.25); f.lineTo(-0.075, 0.228); f.lineTo(-0.012, 0.228); f.lineTo(-0.01, -0.03); f.closePath();
-    const ge = new THREE.ExtrudeGeometry(f, { depth: 0.026, bevelEnabled: false, curveSegments: 10 }); ge.translate(0, 0, -0.013); const ferro = pezzo(barca, ge, oroChiaro, L - 0.03, alza(1) - 0.02, asse(1)); ferro.scale.setScalar(0.92); }
-  pezzo(barca, new THREE.TorusGeometry(0.045, 0.009, 6, 18, Math.PI * 1.5), oro, -L + 0.01, alza(-1) + 0.05, asse(-1)).rotation.z = 0.6; // il ricciolo di poppa
-  // la forcola e il remo, che voga da solo sul fianco destro: il giro è quello della voga alla veneta (spinge, esce, torna)
-  const sf = -0.55, remo = new THREE.Group(); pezzo(barca, new THREE.BoxGeometry(0.03, 0.12, 0.028), lume('#c89a55'), sf * L, alza(sf) + 0.06, asse(sf) + largo(sf) - 0.005).rotation.x = -0.15;
-  remo.position.set(sf * L, alza(sf) + 0.12, asse(sf) + largo(sf) + 0.012); barca.add(remo);
-  { const d = V(-1, -0.4, 0.34).normalize(), asta = new THREE.Group(); asta.quaternion.setFromUnitVectors(SU, d); remo.add(asta);
-    pezzo(asta, new THREE.CylinderGeometry(0.008, 0.008, 1.15, 6), lume('#f3dfb4'), 0, 0.255, 0); pezzo(asta, new THREE.BoxGeometry(0.055, 0.34, 0.008), lume('#f3dfb4'), 0, 0.68, 0); }
-  // il fanale di prua e un chiarore attorno allo scafo
-  const fanale = pezzo(barca, new THREE.SphereGeometry(0.02, 10, 8), lume('#fff6d8'), L * 0.78, alza(0.78) + 0.035, asse(0.78)), luceProra = alone('#ffd58a', 0.55); luceProra.position.copy(fanale.position); barca.add(luceProra);
-  const a1 = alone('#8fd0ff', 3.2); g.add(a1);
-  const scia = new Scia(scene, 90, MORBIDO(), '#bfe6ff'); let resto = 0, voga = 0, sbanda = 0;
-  return { nome: 'Gondola', gruppo: g, colore: '#a9dcff', assetto: { r: 1.05, b: -0.22 }, camera: 5, pozza: 0.8, scie: [scia],
-    aggiorna(st) { const t = st.t, k = 1 - Math.exp(-st.dt * 3); lacca.uniforms.uSera.value = st.sera; a1.material.opacity = 0.05 + 0.3 * st.sera + 0.06 * st.corsa; luceProra.material.opacity = 0.35 + 0.45 * st.sera;
-      // come sull'acqua: rolla e beccheggia sull'onda lunga, a ogni vogata avanza d'un colpo e s'inclina dalla parte del remo, in virata la poppa allarga
-      voga += st.dt * (1.5 + st.passo * 2.6); const s = Math.sin(voga), c = Math.cos(voga); sbanda += (-st.rollio * 0.75 - sbanda) * k;
-      barca.rotation.set(Math.sin(t * 0.9) * 0.05 + 0.04 * Math.sin(voga - 0.5), sbanda, Math.sin(t * 1.25 + 1) * 0.035 + 0.022 * c, 'YXZ'); barca.position.set(0.04 * Math.max(0, s), Math.sin(t * 1.25) * 0.035 + Math.sin(t * 2.1) * 0.012, 0);
-      remo.rotation.set(0.12 * c, 0.34 * s, 0.14 * Math.max(0, -c));
-      // la scia: gocce di luce dalla poppa e dalla pala del remo
-      resto += st.dt * (4 + st.passo * 50); while (resto > 1) { resto -= 1; const fx = Math.cos(st.dir), fz = -Math.sin(st.dir), d = -L * (0.6 + Math.random() * 0.5), l = Math.random() < 0.4 ? 0.3 : 0;
-        scia.emetti(st.pos.x + fx * d - fz * l + caso(0.08), st.pos.y - 0.05 + caso(0.05), st.pos.z + fz * d + fx * l + caso(0.08), caso(0.1), -0.06 - Math.random() * 0.14, caso(0.1), 0.12 + Math.random() * 0.2, 0.9 + Math.random() * 1.2); }
-      scia.mat.uniforms.uForza.value = 0.45 + 0.5 * st.sera; scia.aggiorna(st.dt, st.scala); } };
-}
-
-// ---------- lo sciame di tessere d'oro ----------
+// ---------- la fascia di mosaico ----------
 function tessere(scene) {
-  const g = new THREE.Group(), Q = 320, NS = 46, PS = 0.2, spina = new Telo(1, NS, PS, { aria: 5, peso: 0.04, smorza: 5 }), aria = new Aria(), anc = new Float32Array(3);
-  const a1 = alone('#ffd27a', 1.1); g.add(a1);
-  // ogni tessera: dove sta lungo lo sciame, a che distanza e a che angolo dall'asse, quanto gira, quanto è grande, quanto è pronta a seguire
-  const lungo = new Float32Array(Q), ang = new Float32Array(Q), rag = new Float32Array(Q), gira = new Float32Array(Q), tag = new Float32Array(Q), pronta = new Float32Array(Q), rot = new Float32Array(Q), frulla = new Float32Array(Q), dove = new Float32Array(Q * 3), assi = [];
-  const tinte = new Float32Array(Q * 3), col = new THREE.Color(), ORI = ['#ffd66b', '#f2b33d', '#ffe9a8', '#e8a72e', '#ffdf8a'], ALTRI = ['#2450b8', '#c22d2d', '#1f8a6a', '#f6f2e6', '#3b2a7a'];
-  for (let i = 0; i < Q; i++) { lungo[i] = Math.pow(Math.random(), 1.7); ang[i] = Math.random() * 6.283; rag[i] = Math.sqrt(Math.random()); gira[i] = (0.5 + Math.random() * 1.6) * (Math.random() < 0.5 ? -1 : 1); tag[i] = 0.05 + Math.random() * 0.05; pronta[i] = 4.5 + Math.random() * 8; rot[i] = Math.random() * 6.283; frulla[i] = 1.5 + Math.random() * 5;
-    assi.push(V(caso(), caso(), caso()).normalize()); col.set(Math.random() < 0.78 ? ORI[i % ORI.length] : ALTRI[i % ALTRI.length]); tinte.set([col.r, col.g, col.b], i * 3); }
+  const g = new THREE.Group(), N0 = 112, NM = 200, P = 0.09, C0 = 6, CM = 10, Q = NM * CM; // sei tessere di largo, centododici file: una fascia di mezzo metro lunga dieci
+  const par = { vento: 0.25, rigido: 0.15, slancio: 0.3, peso: 0.18, onde: 1, ritmo: 1, lungo: 1, largo: 1, dist: 8, alta: 0.12, ritardo: 0.32, piega: 0.18, punta: 1, pozza: 0.6, scia: 1, luce: 1 };
+  const spina = new Telo(1, N0, P, { max: NM }), aria = new Aria(), anc = new Float32Array(3);
+  pezzo(g, new THREE.SphereGeometry(0.026, 12, 8), lume('#ffe9b0')); const a1 = alone('#ffd27a', 0.7); g.add(a1);
+  const tinte = new Float32Array(Q * 3), sorte = new Float32Array(Q), col = new THREE.Color(); for (let i = 0; i < Q; i++) sorte[i] = Math.random();
+  // il disegno: un orlo di lapislazzuli con una perla ogni sette file, il campo d'oro (cinque ori diversi), e ogni quattordici file una losanga
+  // verde, rossa e perla
+  const ORI = ['#f6c544', '#e2a526', '#ffd972', '#d3931c', '#f0b938'], BLU = '#1c3a9a', BLU2 = '#2a52c4', ROSSO = '#b5281f', VERDE = '#1f8a6a', PERLA = '#ece4cf';
+  const disegno = (i, c, cols) => { const mezzo = (cols - 1) / 2, e = Math.abs(c - mezzo), orlo = cols >= 4; if (orlo && (c === 0 || c === cols - 1)) return i % 7 === 3 ? PERLA : (i & 1 ? BLU : BLU2);
+    const d = e + Math.abs((i % 14) - 7); if (d <= 0.75) return PERLA; if (d <= 1.75) return ROSSO; if (d <= 2.75 && e <= mezzo - (orlo ? 1 : 0)) return VERDE; return ORI[Math.floor(sorte[(i * 7 + c * 13) % Q] * ORI.length)]; };
   const geo = new THREE.PlaneGeometry(1, 1); geo.setAttribute('aTinta', new THREE.InstancedBufferAttribute(tinte, 3));
-  const mat = new THREE.ShaderMaterial({ uniforms: { uSera: { value: 0 } }, side: THREE.DoubleSide, fog: false,
-    vertexShader: 'attribute vec3 aTinta; varying vec3 vC, vN, vO;\nvoid main() { vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0); vN = normalize(mat3(instanceMatrix) * normal); vO = normalize(cameraPosition - w.xyz); vC = aTinta; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `uniform float uSera; varying vec3 vC, vN, vO;
+  const mat = new THREE.ShaderMaterial({ uniforms: { uSera: { value: 0 }, uForza: { value: 1 } }, side: THREE.DoubleSide, fog: false,
+    vertexShader: 'attribute vec3 aTinta; varying vec3 vC, vN, vO; varying vec2 vUv;\nvoid main() { vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0); vN = normalize(mat3(instanceMatrix) * normal); vO = normalize(cameraPosition - w.xyz); vC = aTinta; vUv = uv; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: `uniform float uSera, uForza; varying vec3 vC, vN, vO; varying vec2 vUv;
       void main() { vec3 n = normalize(vN), s = vec3(${SOLE.x.toFixed(3)}, ${SOLE.y.toFixed(3)}, ${SOLE.z.toFixed(3)}); /* la tessera è uno specchietto: quando prende il sole di faccia, lampeggia */
-        float lampo = pow(abs(dot(n, normalize(s + normalize(vO)))), 22.0), luce = 0.5 + 0.45 * abs(dot(n, s)) + 0.45 * uSera;
-        gl_FragColor = vec4(vC * luce + vec3(1.0, 0.9, 0.62) * lampo * (1.3 + 0.7 * uSera), 1.0);
+        float lampo = pow(abs(dot(n, normalize(s + normalize(vO)))), 48.0), luce = 0.5 + 0.45 * abs(dot(n, s)) + 0.45 * uSera;
+        vec2 b = abs(vUv - 0.5); float smusso = 1.0 - 0.3 * smoothstep(0.36, 0.5, max(b.x, b.y)); /* l'orlo della tessera è un filo più scuro: le file si leggono */
+        gl_FragColor = vec4((vC * luce * smusso + vec3(1.0, 0.9, 0.62) * lampo * (1.1 + 0.7 * uSera)) * uForza, 1.0);
         #include <colorspace_fragment>
       }` });
-  const sciame = nelMondo(scene, new THREE.InstancedMesh(geo, mat, Q), 2), polvere = new Scia(scene, 50, MORBIDO(), '#ffd27a');
-  const M4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), sc = V(1, 1, 1), lati = new Float32Array(NS * 3), nori = new Float32Array(NS * 3), prima = V(0, 0, 0); let pronto = false, resto = 0;
-  return { nome: 'Tessere d\'oro', gruppo: g, colore: '#ffd27a', assetto: 0, camera: 4.6, pozza: 0.7, scie: [polvere], mondo: [sciame],
-    riparti() { spina.riparti(); pronto = false; },
-    aggiorna(st) { const fx = Math.cos(st.dir), fz = -Math.sin(st.dir), p = spina.p, t = st.t; aria.aggiorna(st); mat.uniforms.uSera.value = st.sera; a1.material.opacity = 0.1 + 0.25 * st.sera;
+  const sciame = nelMondo(scene, new THREE.InstancedMesh(geo, mat, Q), 2), polvere = new Scia(scene, 50, MORBIDO(), '#ffd27a'); let resto = 0, righe = 0, colonne = 0;
+  // quante file e quante colonne: i colori si ridanno solo quando cambiano
+  const componi = (n, cols) => { righe = n; colonne = cols; for (let i = 0; i < n; i++) for (let c = 0; c < cols; c++) { col.set(disegno(i, c, cols)); tinte.set([col.r, col.g, col.b], (i * cols + c) * 3); } sciame.count = n * cols; geo.attributes.aTinta.needsUpdate = true; };
+  componi(N0, C0);
+  return { nome: 'Tessere d\'oro', gruppo: g, colore: '#ffd27a', assetto: 0.15, par, iniziali: { ...par }, scie: [polvere], mondo: [sciame],
+    riparti() { spina.riparti(); },
+    aggiorna(st) { const fx = Math.cos(st.dir), fz = -Math.sin(st.dir), p = spina.p, t = st.t; fisica(spina, par); aria.aggiorna(st, par.ritmo);
+      mat.uniforms.uSera.value = st.sera; mat.uniforms.uForza.value = par.luce; a1.material.opacity = Math.min(1, (0.1 + 0.22 * st.sera) * par.punta);
+      const n = fra(Math.round(N0 * par.lungo), 6, NM), cols = fra(Math.round(C0 * par.largo), 3, CM); if (n !== spina.N) spina.lunghi(n); if (n !== righe || cols !== colonne) componi(n, cols);
       anc[0] = st.pos.x; anc[1] = st.pos.y; anc[2] = st.pos.z; spina.muovi(st.dt, t, anc, fx, fz, st.suolo);
-      for (let i = 0; i < NS; i++) { const a = Math.max(0, i - 1) * 3, b = Math.min(NS - 1, i + 1) * 3; tg.set(p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]).normalize(); lato.crossVectors(tg, SU); if (lato.lengthSq() < 1e-3) lato.set(-fz, 0, fx); lato.normalize(); nor.crossVectors(lato, tg); lati.set([lato.x, lato.y, lato.z], i * 3); nori.set([nor.x, nor.y, nor.z], i * 3); }
-      // lo stormo: da fermo si raccoglie in una nuvola attorno alla punta, in corsa si allunga in una cometa; ogni tessera insegue il suo posto
-      // con la sua prontezza, così in virata le più lente allargano e poi rientrano
-      const tira = 0.22 + 0.78 * Math.min(1, aria.U / 16), gonfia = 1.25 - 0.45 * Math.min(1, aria.U / 20), dx = pronto ? st.pos.x - prima.x : 0, dy = pronto ? st.pos.y - prima.y : 0, dz = pronto ? st.pos.z - prima.z : 0, svelte = 0.6 + 2.2 * st.passo;
-      for (let i = 0; i < Q; i++) { const f = lungo[i], s = f * tira * (NS - 1.01), n = Math.floor(s), u = s - n, a = n * 3, o = i * 3;
-        const R = (0.14 + 0.5 * Math.sin(Math.PI * Math.min(1, f * 1.15 + 0.08))) * rag[i] * gonfia, an = ang[i] + t * gira[i] * (0.5 + aria.forza), ca = Math.cos(an) * R, sa = Math.sin(an) * R * 0.75;
-        const x = p[a] + (p[a + 3] - p[a]) * u + lati[a] * ca + nori[a] * sa, y = p[a + 1] + (p[a + 4] - p[a + 1]) * u + lati[a + 1] * ca + nori[a + 1] * sa + 0.05 * Math.sin(t * 2.3 + i), z = p[a + 2] + (p[a + 5] - p[a + 2]) * u + lati[a + 2] * ca + nori[a + 2] * sa;
-        if (!pronto) { dove[o] = x; dove[o + 1] = y; dove[o + 2] = z; } else { const k = 1 - Math.exp(-st.dt * pronta[i]); dove[o] += dx * 0.8 + (x - dove[o] - dx * 0.8) * k; dove[o + 1] += dy * 0.8 + (y - dove[o + 1] - dy * 0.8) * k; dove[o + 2] += dz * 0.8 + (z - dove[o + 2] - dz * 0.8) * k; }
-        rot[i] += st.dt * frulla[i] * svelte; qt.setFromAxisAngle(assi[i], rot[i]); c0.set(dove[o], dove[o + 1], dove[o + 2]); sc.setScalar(tag[i]); M4.compose(c0, qt, sc); sciame.setMatrixAt(i, M4); }
-      sciame.instanceMatrix.needsUpdate = true; prima.copy(st.pos); pronto = true;
-      resto += st.dt * (2 + st.passo * 14); while (resto > 1) { resto -= 1; const o = Math.floor(Math.random() * Q) * 3; polvere.emetti(dove[o], dove[o + 1], dove[o + 2], caso(0.06), -0.05 - Math.random() * 0.1, caso(0.06), 0.03 + Math.random() * 0.05, 0.7 + Math.random() * 0.9); }
+      // ogni fila sta di traverso alla spina, come il nastro: si torce e ondeggia con l'aria. Le tessere tengono il loro posto nella fila;
+      // verso la coda e lungo gli orli si sciolgono: escono di lato, frullano, rimpiccioliscono
+      const F = aria.forza * par.onde, fa = aria.fase, e = sciame.instanceMatrix.array, mezzo = (cols - 1) / 2, T = P * 0.92;
+      for (let i = 0; i < n; i++) { const o = i * 3, a = Math.max(0, i - 1) * 3, b = Math.min(n - 1, i + 1) * 3, f = i / (n - 1), ent = Math.min(1, i / 10);
+        tg.set(p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]).normalize(); lato.crossVectors(tg, SU); if (lato.lengthSq() < 1e-3) lato.set(-fz, 0, fx); lato.normalize(); nor.crossVectors(lato, tg);
+        const giro = st.rollio * 1.2 * Math.exp(-i * 0.05) + F * ent * (0.7 * Math.sin(i * P * 0.6 - fa * 0.45) + 0.35 * Math.sin(i * P * 1.4 - fa * 0.8 + 2)), cg = Math.cos(giro), sg = Math.sin(giro);
+        const onda = F * ent * (0.4 + 0.6 * f) * (0.13 * Math.sin(i * P * 2 - fa) + 0.05 * Math.sin(i * P * 4.3 - fa * 1.8 + 1));
+        q.copy(lato).multiplyScalar(cg).addScaledVector(nor, sg); m.copy(nor).multiplyScalar(cg).addScaledVector(lato, -sg);
+        const x0 = p[o] + nor.x * onda, y0 = p[o + 1] + nor.y * onda, z0 = p[o + 2] + nor.z * onda, stretta = Math.min(1, 0.15 + i / 8), coda = Math.min(1, (n - 1 - i) / 5);
+        for (let c = 0; c < cols; c++) { const j = i * cols + c, h = sorte[j], lat = mezzo ? (c - mezzo) / mezzo : 0, bordo = Math.abs(lat);
+          let sc = fra((f - (0.62 + 0.3 * h - 0.3 * bordo)) / 0.22, 0, 1); if (bordo > 0.9 && h > 0.87) sc = Math.max(sc, 0.4 * ent); // quanto è sciolta
+          const an = (h - 0.5) * 0.26 + 0.07 * Math.sin(t * 2.1 + i * 0.55 + c * 1.7) + sc * (t * (1.5 + h * 4) + h * 20), ca = Math.cos(an), sa = Math.sin(an);
+          const dl = (c - mezzo) * P * stretta + lat * sc * (0.1 + 0.3 * h), dn = sc * 0.22 * Math.sin(t * 1.6 + h * 40), s = T * stretta * coda * (1 - 0.55 * sc), k = j * 16;
+          e[k] = (q.x * ca + m.x * sa) * s; e[k + 1] = (q.y * ca + m.y * sa) * s; e[k + 2] = (q.z * ca + m.z * sa) * s; e[k + 3] = 0;
+          e[k + 4] = tg.x * s; e[k + 5] = tg.y * s; e[k + 6] = tg.z * s; e[k + 7] = 0;
+          e[k + 8] = m.x * ca - q.x * sa; e[k + 9] = m.y * ca - q.y * sa; e[k + 10] = m.z * ca - q.z * sa; e[k + 11] = 0;
+          e[k + 12] = x0 + q.x * dl + m.x * dn; e[k + 13] = y0 + q.y * dl + m.y * dn; e[k + 14] = z0 + q.z * dl + m.z * dn; e[k + 15] = 1; } }
+      sciame.instanceMatrix.needsUpdate = true;
+      // la polvere d'oro: si stacca dalla metà di coda
+      resto += st.dt * (2 + st.passo * 12) * par.scia; while (resto > 1) { resto -= 1; const k = (Math.floor(n * (0.45 + 0.5 * Math.random())) * cols + Math.floor(Math.random() * cols)) * 16; polvere.emetti(e[k + 12], e[k + 13], e[k + 14], caso(0.06), -0.05 - Math.random() * 0.1, caso(0.06), 0.03 + Math.random() * 0.05, 0.7 + Math.random() * 0.9); }
       polvere.mat.uniforms.uForza.value = 0.5 + 0.5 * st.sera; polvere.aggiorna(st.dt, st.scala); } };
-}
-
-// ---------- il gonfalone a sei code ----------
-function gonfalone(scene) {
-  const g = new THREE.Group(), K = 6, S = 0.2, M = 14, N = 42, P = 0.11; // sei fili, uno per coda: il campo è largo un metro e venti e lungo uno e mezzo, le code quasi tre metri
-  const telo = new Telo(K, N, P, { aria: 9, peso: 0.45, largo: () => S, lega: i => i <= M ? 1 : 0, smorza: 14 }), aria = new Aria(), anc = new Float32Array(K * 3);
-  // l'asta d'oro a cui è appeso, di traverso, coi due pomi
-  const oro = lume('#ffd98a'); pezzo(g, new THREE.CylinderGeometry(0.014, 0.014, K * S + 0.1, 8), oro).rotation.x = Math.PI / 2; for (const z of [-1, 1]) pezzo(g, new THREE.SphereGeometry(0.03, 10, 8), oro, 0, 0, z * (K * S / 2 + 0.06));
-  const a1 = alone('#ffb070', 1.6); g.add(a1);
-  // il drappo: campo cremisi a damasco, cornice d'oro, un sole raggiato al centro (il leone no: è un drappo di fantasia), e le sei code orlate d'oro
-  const ASP = (1536 / ((N - 1) * P)) / (512 / (K * S)), HB = Math.round(1536 * M / (N - 1));
-  const drappo = tela(512, 1536, (c, w, h) => { const ROSSO = '#b0141f', ORO = '#f2c14e', CHIARO = '#ffe39a'; c.fillStyle = ROSSO; c.fillRect(0, 0, w, h);
-    c.fillStyle = 'rgba(70,0,10,0.24)'; for (let y = 24, r = 0; y < h; y += 44, r++) for (let x = 24 + (r & 1) * 24; x < w; x += 48) for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.beginPath(); c.ellipse(x + ex * 7, y + ey * 7 * ASP, 7, 7 * ASP, 0, 0, 7); c.fill(); }
-    c.strokeStyle = ORO; c.lineWidth = 16; c.strokeRect(14, 14, w - 28, HB - 24); c.strokeStyle = CHIARO; c.lineWidth = 3; c.strokeRect(34, 32, w - 68, HB - 60);
-    const stella = (cx, cy, punte, r0, r1, r2) => { c.beginPath(); for (let k = 0; k < punte * 2; k++) { const a = k / (punte * 2) * Math.PI * 2 - Math.PI / 2, r = k % 2 ? r0 : (k % 4 ? r1 : r2); c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r * ASP); } c.closePath(); c.fill(); };
-    const cx = w / 2, cy = HB / 2; c.fillStyle = ORO; stella(cx, cy, 16, 66, 118, 158); c.fillStyle = ROSSO; c.beginPath(); c.ellipse(cx, cy, 52, 52 * ASP, 0, 0, 7); c.fill(); c.fillStyle = CHIARO; stella(cx, cy, 8, 16, 40, 40); c.fillStyle = ROSSO; c.beginPath(); c.ellipse(cx, cy, 9, 9 * ASP, 0, 0, 7); c.fill();
-    c.fillStyle = ORO; for (const [x, y] of [[84, 76], [w - 84, 76], [84, HB - 84], [w - 84, HB - 84]]) stella(x, y, 8, 9, 24, 24);
-    c.fillRect(0, HB - 12, w, 14); const cw = w / K;
-    for (let k = 0; k < K; k++) { const x0 = k * cw; c.fillStyle = ORO; c.fillRect(x0, HB, 7, h - HB); c.fillRect(x0 + cw - 7, HB, 7, h - HB); c.fillStyle = CHIARO; for (let y = HB + 70; y < h - 50; y += 118) { c.beginPath(); c.moveTo(x0 + cw / 2, y - 26); c.lineTo(x0 + cw / 2 + 15, y); c.lineTo(x0 + cw / 2, y + 26); c.lineTo(x0 + cw / 2 - 15, y); c.closePath(); c.fill(); } } });
-  drappo.anisotropy = 4;
-  const NV = K * N * 2, pos = new Float32Array(NV * 3), nrm = new Float32Array(NV * 3), uv = new Float32Array(NV * 2), alfa = new Float32Array(NV).fill(1), ind = [];
-  for (let k = 0; k < K; k++) for (let i = 0; i < N; i++) { const a = (i * K + k) * 2; uv.set([k / K, 1 - i / (N - 1), (k + 1) / K, 1 - i / (N - 1)], a * 2); if (i < N - 1) { const b = a + K * 2; ind.push(a, b, a + 1, a + 1, b, b + 1); } }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setAttribute('aAlfa', new THREE.BufferAttribute(alfa, 1)); geo.setIndex(ind);
-  const mat = stoffa(drappo, '#5a2a34', true), panno = nelMondo(scene, new THREE.Mesh(geo, mat), 2);
-  const Qn = new Float32Array(K * N * 3), Nn = new Float32Array(K * N * 3), Ln = new Float32Array(K * N * 3), e0 = V(0, 0, 0), e1 = V(0, 0, 0), n0 = V(0, 0, 0), n1 = V(0, 0, 0);
-  const passoLiscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  return { nome: 'Gonfalone a sei code', gruppo: g, colore: '#ff9a6a', assetto: 0.6, camera: 7.5, pozza: 0.5, scie: [], mondo: [panno],
-    riparti() { telo.riparti(); },
-    aggiorna(st) { const fx = Math.cos(st.dir), fz = -Math.sin(st.dir), p = telo.p; aria.aggiorna(st); a1.material.opacity = 0.04 + 0.22 * st.sera; mat.uniforms.uForza.value = 1 + 0.15 * st.sera;
-      g.updateWorldMatrix(true, false); for (let k = 0; k < K; k++) { c0.set(0, 0, (k - (K - 1) / 2) * S).applyMatrix4(g.matrixWorld); anc.set([c0.x, c0.y, c0.z], k * 3); }
-      telo.muovi(st.dt, st.t, anc, fx, fz, st.suolo);
-      // prima i nodi, mossi dalle pieghe che l'aria fa correre di traverso sul panno; poi gli orli: nel campo i fili vicini si toccano, nelle code ognuno ha i suoi
-      const F = aria.forza, fa = aria.fase, at = (k, i) => (i * K + k) * 3;
-      for (let i = 0; i < N; i++) for (let k = 0; k < K; k++) { const o = at(k, i), a = at(k, Math.max(0, i - 1)), b = at(k, Math.min(N - 1, i + 1)), l0 = at(Math.max(0, k - 1), i), l1 = at(Math.min(K - 1, k + 1), i);
-        tg.set(p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]).normalize(); lato.set(p[l1] - p[l0], p[l1 + 1] - p[l0 + 1], p[l1 + 2] - p[l0 + 2]); lato.addScaledVector(tg, -lato.dot(tg)); if (lato.lengthSq() < 1e-5) lato.crossVectors(tg, SU); lato.normalize(); nor.crossVectors(lato, tg);
-        const amp = F * Math.min(1, i / 6) * (i <= M ? 0.075 : 0.075 + 0.06 * Math.min(1, (i - M) / 8)), d = amp * (Math.sin(i * P * 2.3 - fa + k * 0.6) + 0.5 * Math.sin(i * P * 4.1 - fa * 1.7 - k * 0.9));
-        Qn.set([p[o] + nor.x * d, p[o + 1] + nor.y * d, p[o + 2] + nor.z * d], o); Nn.set([nor.x, nor.y, nor.z], o); Ln.set([lato.x, lato.y, lato.z], o); }
-      for (let i = 0; i < N; i++) { const b = passoLiscio(M, M + 3, i), w = S * 0.46 * Math.sqrt(Math.min(1, (N - 1 - i) / 3.5)), f = i > M ? (i - M) / (N - 1 - M) : 0;
-        for (let k = 0; k < K; k++) { const o = at(k, i), v = (i * K + k) * 6; c0.set(Qn[o], Qn[o + 1], Qn[o + 2]); n0.set(Nn[o], Nn[o + 1], Nn[o + 2]); lato.set(Ln[o], Ln[o + 1], Ln[o + 2]);
-          // gli orli nel campo: a metà fra un filo e l'altro (ai due lati del panno, mezzo passo in fuori)
-          if (k > 0) { const l = at(k - 1, i); e0.set((Qn[l] + Qn[o]) / 2, (Qn[l + 1] + Qn[o + 1]) / 2, (Qn[l + 2] + Qn[o + 2]) / 2); } else { const l = at(1, i); e0.set(Qn[o] * 1.5 - Qn[l] * 0.5, Qn[o + 1] * 1.5 - Qn[l + 1] * 0.5, Qn[o + 2] * 1.5 - Qn[l + 2] * 0.5); }
-          if (k < K - 1) { const l = at(k + 1, i); e1.set((Qn[l] + Qn[o]) / 2, (Qn[l + 1] + Qn[o + 1]) / 2, (Qn[l + 2] + Qn[o + 2]) / 2); } else { const l = at(K - 2, i); e1.set(Qn[o] * 1.5 - Qn[l] * 0.5, Qn[o + 1] * 1.5 - Qn[l + 1] * 0.5, Qn[o + 2] * 1.5 - Qn[l + 2] * 0.5); }
-          // gli orli nelle code: ogni coda ha la sua larghezza e si torce per conto suo
-          if (b > 0) { const giro = F * f * 1.1 * Math.sin(i * P * 1.7 - fa * 0.7 + k * 1.9), cg = Math.cos(giro), sg = Math.sin(giro); q.copy(lato).multiplyScalar(cg).addScaledVector(n0, sg); n1.copy(n0).multiplyScalar(cg).addScaledVector(lato, -sg);
-            e0.lerp(m.copy(c0).addScaledVector(q, -w), b); e1.lerp(m.copy(c0).addScaledVector(q, w), b); n0.lerp(n1, b).normalize(); }
-          pos.set([e0.x, e0.y, e0.z, e1.x, e1.y, e1.z], v); nrm.set([n0.x, n0.y, n0.z, n0.x, n0.y, n0.z], v); } }
-      geo.attributes.position.needsUpdate = geo.attributes.normal.needsUpdate = true; } };
 }
 
 // ---------- il velo di merletto ----------
 function merletto(scene) {
-  const g = new THREE.Group(), K = 5, N = 86, P = 0.1, LARGO = 0.95, S = LARGO / (K - 1), C = K * 2 - 1; // cinque fili: il velo è largo quasi un metro e lungo otto e mezzo; in punta si raccoglie in un nodo
-  const telo = new Telo(K, N, P, { aria: 9, peso: 0.22, largo: i => S * Math.min(1, 0.08 + i / 9), lega: () => 0.9, teso: 0.5, smorza: 9 }), aria = new Aria(), anc = new Float32Array(K * 3);
+  const g = new THREE.Group(), K = 5, N0 = 86, N = 150, P = 0.1, LARGO = 0.95, S = LARGO / (K - 1), C = K * 2 - 1; // cinque fili: il velo è largo quasi un metro e lungo otto e mezzo; in punta si raccoglie in un nodo
+  const par = { vento: 0.25, rigido: 0.2, slancio: 0.3, peso: 0.18, onde: 1, ritmo: 1, lungo: 1, largo: 1, dist: 9, alta: 0.12, ritardo: 0.32, piega: 0.18, punta: 1, pozza: 0.35, luce: 1 };
+  const telo = new Telo(K, N0, P, { max: N, largo: i => S * par.largo * Math.min(1, 0.08 + i / 9), lega: () => 0.9, teso: 0.5 }), aria = new Aria(), anc = new Float32Array(K * 3);
   pezzo(g, new THREE.SphereGeometry(0.03, 12, 8), lume('#fffaf0')); const a1 = alone('#eaf2ff', 0.7); g.add(a1); // la perla che lo tira
   // la trina: fondo a rete, orli smerlati coi picò, e lungo l'asse rosoni e fiori legati da tralci. Dove non c'è filo si vede attraverso.
   const trina = tela(512, 512, (c, w, h) => { const B = 'rgba(255,255,255,', PIENO = B + '0.96)'; c.clearRect(0, 0, w, h); c.fillStyle = B + '0.1)'; c.fillRect(30, 0, w - 60, h);
@@ -313,65 +245,29 @@ function merletto(scene) {
         for (const [x, y, a] of [[70, 176, 0.5], [120, 214, 1.1], [122, 300, 2.1], [66, 338, 2.6]]) { c.beginPath(); c.ellipse(256 + s * x, y + dy, 17, 7, s * a, 0, 7); c.fill(); } }
       fiore(256, 128 + dy, 72, 8); fiore(256, 384 + dy, 46, 6); for (const x of [118, 394]) { fiore(x, 256 + dy, 30, 6); fiore(x, dy, 22, 5); } } });
   trina.wrapT = THREE.RepeatWrapping; trina.anisotropy = 4;
-  const NV = C * N, pos = new Float32Array(NV * 3), uv = new Float32Array(NV * 2), alfa = new Float32Array(NV), ind = [];
-  for (let i = 0; i < N; i++) for (let c = 0; c < C; c++) { const a = i * C + c; uv.set([c / (C - 1), i * P / LARGO], a * 2); alfa[a] = Math.min(1, i / 4) * Math.min(1, (N - 1 - i) / 9); if (i < N - 1 && c < C - 1) ind.push(a, a + C, a + 1, a + 1, a + C, a + C + 1); }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(NV * 3), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setAttribute('aAlfa', new THREE.BufferAttribute(alfa, 1)); geo.setIndex(ind);
-  const mat = stoffa(trina, '#9fb0d0'), velame = nelMondo(scene, new THREE.Mesh(geo, mat));
-  return { nome: 'Velo di merletto', gruppo: g, colore: '#eef4ff', assetto: 0.15, camera: 7, pozza: 0.35, scie: [], mondo: [velame],
+  const NV = C * N, pos = new Float32Array(NV * 3), nrm = new Float32Array(NV * 3), uv = new Float32Array(NV * 2), alfa = new Float32Array(NV), ind = [];
+  for (let i = 0; i < N; i++) for (let c = 0; c < C; c++) { const a = i * C + c; uv[a * 2] = c / (C - 1); if (i < N - 1 && c < C - 1) ind.push(a, a + C, a + 1, a + 1, a + C, a + C + 1); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setAttribute('aAlfa', new THREE.BufferAttribute(alfa, 1)); geo.setIndex(ind);
+  const mat = stoffa(trina, '#9fb0d0'), velame = nelMondo(scene, new THREE.Mesh(geo, mat)); let larga = 0;
+  // la lunghezza e la larghezza: quanti nodi, dove sfuma, quanto se ne disegna, e la trina che non si stira
+  const taglia = (n, l) => { n = telo.lunghi(n); larga = l; for (let i = 0; i < n; i++) for (let c = 0; c < C; c++) { const a = i * C + c; uv[a * 2 + 1] = i * P / (LARGO * l); alfa[a] = Math.min(1, i / 4) * Math.min(1, (n - 1 - i) / 9); } geo.attributes.uv.needsUpdate = geo.attributes.aAlfa.needsUpdate = true; geo.setDrawRange(0, (n - 1) * (C - 1) * 6); }; taglia(N0, 1);
+  return { nome: 'Velo di merletto', gruppo: g, colore: '#eef4ff', assetto: 0.15, par, iniziali: { ...par }, scie: [], mondo: [velame],
     riparti() { telo.riparti(); },
-    aggiorna(st) { const fx = Math.cos(st.dir), fz = -Math.sin(st.dir), p = telo.p; aria.aggiorna(st); a1.material.opacity = 0.1 + 0.25 * st.sera; mat.uniforms.uForza.value = 1 + 0.1 * st.sera;
+    aggiorna(st) { const fx = Math.cos(st.dir), fz = -Math.sin(st.dir), p = telo.p, vuole = fra(Math.round(N0 * par.lungo), 6, telo.M); if (vuole !== telo.N || par.largo !== larga) taglia(vuole, par.largo);
+      const N = telo.N; fisica(telo, par, 0.6); aria.aggiorna(st, par.ritmo); a1.material.opacity = Math.min(1, (0.1 + 0.25 * st.sera) * par.punta); mat.uniforms.uForza.value = (1 + 0.1 * st.sera) * par.luce;
       for (let k = 0; k < K; k++) { const d = (k - (K - 1) / 2) * 0.02; anc.set([st.pos.x - fz * d, st.pos.y, st.pos.z + fx * d], k * 3); } telo.muovi(st.dt, st.t, anc, fx, fz, st.suolo);
       // nove colonne di punti: i cinque fili e i punti di mezzo, con le pieghe che l'aria fa correre di sbieco
-      const F = aria.forza, fa = aria.fase, at = (k, i) => (i * K + k) * 3;
+      const F = aria.forza * par.onde, fa = aria.fase, at = (k, i) => (i * K + k) * 3;
       for (let i = 0; i < N; i++) { const amp = F * 0.085 * Math.min(1, i / 10);
         for (let c = 0; c < C; c++) { const k = c >> 1, k1 = Math.min(K - 1, k + (c & 1)), o = at(k, i), o1 = at(k1, i), a = at(k, Math.max(0, i - 1)), b = at(k, Math.min(N - 1, i + 1)), l0 = at(Math.max(0, k - 1), i), l1 = at(Math.min(K - 1, k + 1), i);
           tg.set(p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]).normalize(); lato.set(p[l1] - p[l0], p[l1 + 1] - p[l0 + 1], p[l1 + 2] - p[l0 + 2]); if (lato.lengthSq() < 1e-6) lato.crossVectors(tg, SU); nor.crossVectors(lato, tg).normalize();
-          const d = amp * (Math.sin(i * P * 1.9 - fa + c * 0.45) + 0.5 * Math.sin(i * P * 3.7 - fa * 1.6 - c * 0.8));
-          pos.set([(p[o] + p[o1]) / 2 + nor.x * d, (p[o + 1] + p[o1 + 1]) / 2 + nor.y * d, (p[o + 2] + p[o1 + 2]) / 2 + nor.z * d], (i * C + c) * 3); } }
-      geo.attributes.position.needsUpdate = true; geo.computeVertexNormals(); } };
+          const f1 = i * P * 1.9 - fa + c * 0.45, f2 = i * P * 3.7 - fa * 1.6 - c * 0.8, d = amp * (Math.sin(f1) + 0.5 * Math.sin(f2)), pende = amp * (1.9 * Math.cos(f1) + 1.85 * Math.cos(f2)), v = (i * C + c) * 3;
+          pos[v] = (p[o] + p[o1]) / 2 + nor.x * d; pos[v + 1] = (p[o + 1] + p[o1 + 1]) / 2 + nor.y * d; pos[v + 2] = (p[o + 2] + p[o1 + 2]) / 2 + nor.z * d;
+          nor.addScaledVector(tg, pende).normalize(); nrm[v] = nor.x; nrm[v + 1] = nor.y; nrm[v + 2] = nor.z; } } // la normale segue la piega dell'onda: è lei a dare il chiaroscuro
+      geo.attributes.position.needsUpdate = geo.attributes.normal.needsUpdate = true; } };
 }
 
-// ---------- l'onda di laguna ----------
-function onda(scene) {
-  const g = new THREE.Group(), N = 58, P = 0.14, G = 16, R0 = 0.23; // una lingua d'acqua lunga otto metri: tonda in testa, sottile in coda
-  const spina = new Telo(1, N, P, { aria: 4.5, peso: 0.55, smorza: 6 }), aria = new Aria(), anc = new Float32Array(3);
-  const a1 = alone('#7fe6d8', 1.3); g.add(a1);
-  const NV = N * G, pos = new Float32Array(NV * 3), nrm = new Float32Array(NV * 3), dati = new Float32Array(NV * 3), ind = []; // dati: quanto lungo la lingua (da 0 a 1), i metri, l'angolo attorno
-  for (let i = 0; i < N; i++) for (let j = 0; j < G; j++) { const a = i * G + j, b = i * G + (j + 1) % G; dati.set([i / (N - 1), i * P, j / G * 6.2832], a * 3); if (i < N - 1) ind.push(a, a + G, b, b, a + G, b + G); }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); geo.setAttribute('aDati', new THREE.BufferAttribute(dati, 3)); geo.setIndex(ind);
-  const mat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uSera: { value: 0 }, uFondo: { value: new THREE.Color('#2a9aa6') }, uChiaro: { value: new THREE.Color('#c4f7ee') }, uSchiuma: { value: new THREE.Color('#f2fffb') } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
-    vertexShader: 'attribute vec3 aDati; varying vec3 vN, vP, vD;\nvoid main() { vN = normal; vP = position; vD = aDati; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform float uT, uSera; uniform vec3 uFondo, uChiaro, uSchiuma; varying vec3 vN, vP, vD;
-      void main() { vec3 n = normalize(vN), o = normalize(cameraPosition - vP); if (!gl_FrontFacing) n = -n; float f = pow(1.0 - abs(dot(n, o)), 1.7); /* di taglio l'acqua è chiara, di faccia è verde e ci si vede attraverso */
-        vec3 c = mix(uFondo, uChiaro, f);
-        float su = max(0.0, sin(vD.z)), riga = sin(vD.y * 9.0 - uT * 3.0 + sin(vD.z * 3.0 + vD.y * 2.3) * 1.7) * 0.5 + 0.5;
-        float cresta = smoothstep(0.5, 1.0, su) * smoothstep(0.2, 0.7, riga), testa = smoothstep(0.17, 0.0, vD.x); /* la schiuma: corre lungo il dorso, e la testa ne è piena */
-        float schiuma = clamp(cresta * (1.0 - 0.55 * vD.x) + testa * (0.3 + 0.5 * riga), 0.0, 1.0);
-        float luce = pow(max(0.0, dot(reflect(-o, n), vec3(${SOLE.x.toFixed(3)}, ${SOLE.y.toFixed(3)}, ${SOLE.z.toFixed(3)}))), 36.0) * (gl_FrontFacing ? 1.0 : 0.0);
-        c = mix(c, uSchiuma, schiuma) + luce * 0.8 + uChiaro * f * uSera * 0.5;
-        float a = clamp(0.6 + 0.4 * f + schiuma * 0.4 + luce, 0.0, 1.0) * smoothstep(1.0, 0.88, vD.x) * (gl_FrontFacing ? 1.0 : 0.3);
-        gl_FragColor = vec4(c, a);
-        #include <colorspace_fragment>
-      }` });
-  const lingua = nelMondo(scene, new THREE.Mesh(geo, mat)), gocce = new Scia(scene, 90, MORBIDO(), '#f4fffc', false); let resto = 0;
-  return { nome: 'Onda di laguna', gruppo: g, colore: '#7fe6d8', assetto: 0, camera: 6.2, pozza: 0.6, scie: [gocce], mondo: [lingua],
-    riparti() { spina.riparti(); },
-    aggiorna(st) { const fx = Math.cos(st.dir), fz = -Math.sin(st.dir), p = spina.p, t = st.t; aria.aggiorna(st); mat.uniforms.uT.value = t; mat.uniforms.uSera.value = st.sera; a1.material.opacity = 0.04 + 0.28 * st.sera;
-      anc[0] = st.pos.x; anc[1] = st.pos.y; anc[2] = st.pos.z; spina.muovi(st.dt, t, anc, fx, fz, st.suolo);
-      // la lingua: anelli attorno alla spina, schiacciati (più larga che alta), con le gobbe che corrono verso la coda come le onde
-      const F = aria.forza, fa = aria.fase;
-      for (let i = 0; i < N; i++) { const o = i * 3, a = Math.max(0, i - 1) * 3, b = Math.min(N - 1, i + 1) * 3, f = i / (N - 1), ent = Math.min(1, i / 8);
-        tg.set(p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]).normalize(); lato.crossVectors(tg, SU); if (lato.lengthSq() < 1e-3) lato.set(-fz, 0, fx); lato.normalize(); nor.crossVectors(lato, tg);
-        const r = R0 * Math.sqrt(Math.min(1, i / 5)) * Math.pow(1 - f, 0.55) * (1 + 0.2 * ent * Math.sin(i * P * 4.2 - fa * 1.5)) + 0.004, su = F * ent * (0.1 + 0.12 * f) * Math.sin(i * P * 1.6 - fa), x = p[o] + nor.x * su, y = p[o + 1] + nor.y * su, z = p[o + 2] + nor.z * su;
-        for (let j = 0; j < G; j++) { const an = j / G * 6.2832, ca = Math.cos(an), sa = Math.sin(an), v = (i * G + j) * 3; pos.set([x + (lato.x * ca * 1.45 + nor.x * sa * 0.78) * r, y + (lato.y * ca * 1.45 + nor.y * sa * 0.78) * r, z + (lato.z * ca * 1.45 + nor.z * sa * 0.78) * r], v);
-          q.set(lato.x * ca * 0.78 + nor.x * sa * 1.45, lato.y * ca * 0.78 + nor.y * sa * 1.45, lato.z * ca * 0.78 + nor.z * sa * 1.45).normalize(); nrm.set([q.x, q.y, q.z], v); } }
-      geo.attributes.position.needsUpdate = geo.attributes.normal.needsUpdate = true;
-      // le gocce: si staccano dalla testa e dai fianchi, e cadono
-      resto += st.dt * (5 + st.passo * 55); while (resto > 1) { resto -= 1; const i = Math.floor(Math.pow(Math.random(), 2) * N * 0.7) * 3; gocce.emetti(p[i] + caso(0.2), p[i + 1] + caso(0.12), p[i + 2] + caso(0.2), caso(0.35), -0.3 - Math.random() * 0.9, caso(0.35), 0.05 + Math.random() * 0.08, 0.6 + Math.random() * 0.7); }
-      gocce.mat.uniforms.uForza.value = 0.9; gocce.aggiorna(st.dt, st.scala); } };
-}
-
-export const SPIRITI = ['musica', 'gondola', 'tessere', 'gonfalone', 'merletto', 'onda'];
-export function creaSpiriti(scene) { const fatti = { musica: musica(scene), gondola: gondola(scene), tessere: tessere(scene), gonfalone: gonfalone(scene), merletto: merletto(scene), onda: onda(scene) }; for (const s of Object.values(fatti)) s.gruppo.visible = false; return fatti; }
+export const SPIRITI = ['musica', 'tessere', 'merletto'];
+export function creaSpiriti(scene) { const fatti = { musica: musica(scene), tessere: tessere(scene), merletto: merletto(scene) }; for (const s of Object.values(fatti)) s.gruppo.visible = false; return fatti; }
 // accende una figura (il corpo e ciò che lascia nel mondo) o la spegne
 export function accendi(s, si) { s.gruppo.visible = si; for (const x of s.scie) { x.punti.visible = si; if (!si) x.svuota(); } for (const m of s.mondo ?? []) m.visible = si; if (si) s.riparti?.(); }
