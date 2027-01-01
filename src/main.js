@@ -397,68 +397,135 @@ function misura() {
 }
 addEventListener('resize', misura); misura();
 
-// ---------- gli stili visivi: lo stesso mondo guardato in un altro modo. «Plastico bianco» lavora nei materiali (uGesso: case, suolo e
-// luoghi a mano diventano di gesso); gli altri tre sono un passaggio sull'immagine finita, dopo la curva dei toni:
-//   diorama    sfocato sopra e sotto una fascia a fuoco, colori più pieni: la città sembra un modellino
-//   china      contorni scuri dove l'immagine cambia, tinte a pochi gradini su un fondo di carta
-//   cartolina  seppia, grana, bordi scuri
+// ---------- gli stili visivi: lo stesso mondo guardato in un altro modo, uno per volta. «Plastico bianco» lavora nei materiali (uGesso:
+// case, suolo e luoghi a mano diventano di gesso); gli altri sono un passaggio sull'immagine finita, dopo la curva dei toni:
+//   diorama     sfocato sopra e sotto una fascia a fuoco, colori più pieni: la città sembra un modellino
+//   china       contorni scuri dove l'immagine cambia, tinte a pochi gradini su un fondo di carta
+//   acquerello  macchie di colore morbide che non passano i bordi, pigmento raccolto agli orli, grana della carta
+//   fumetto     tinte piatte, contorno nero, ombre fatte di puntini (il retino della stampa)
+//   progetto    fondo blu, linee chiare e quadrettatura, come una tavola d'architetto
+//   cartolina   seppia, grana, bordi scuri
+// Ogni stile ha da due a quattro parametri, ciascuno un cursore da 0 a 1 (STILI: nome e valore di partenza). Al passaggio arrivano nel
+// vettore uP, e ogni stile li legge a modo suo. I valori scelti restano scritti nel browser (venezia-stili).
 // Il passaggio si crea la prima volta che serve; dove il compositore non c'è (telefono) se ne fa uno leggero solo per questo ----------
-const STILI = { normale: 0, diorama: 1, plastico: 2, china: 3, cartolina: 4 }, stiliBtn = [...document.querySelectorAll('#stili button')], menuStili = $('stili'), stileBtn = $('stile-btn');
-const fattoStile = () => new ShaderPass({ uniforms: { tDiffuse: { value: null }, uPasso: { value: new THREE.Vector2(1 / 1600, 1 / 900) }, uStile: { value: 0 }, uTempo: { value: 0 }, uFuoco: { value: 0.5 } },
+const STILI = {
+  normale: { n: 0, p: [] },
+  diorama: { n: 1, post: true, p: [['Sfocatura', 0.5], ['Fascia a fuoco', 0.28], ['Altezza del fuoco', 0.5], ['Colore', 0.5]] },
+  plastico: { n: 2, p: [['Bianco', 1], ['Tono', 0.55], ['Disegno', 0.5]] },
+  china: { n: 3, post: true, p: [['Tratto', 0.57], ['Spessore', 0.12], ['Sfumature', 0.43], ['Colore', 0.63]] },
+  cartolina: { n: 4, post: true, p: [['Seppia', 0.88], ['Grana', 0.38], ['Bordi scuri', 0.62], ['Sbiadito', 0.5]] },
+  acquerello: { n: 5, post: true, p: [['Macchie', 0.45], ['Sbavatura', 0.5], ['Carta', 0.5], ['Colore', 0.5]] },
+  fumetto: { n: 6, post: true, p: [['Puntini', 0.3], ['Ombre', 0.3], ['Contorno', 0.5], ['Colore', 0.5]] },
+  progetto: { n: 7, post: true, p: [['Linee', 0.4], ['Spessore', 0.08], ['Quadrettatura', 0.5], ['Tinta', 0.35]] },
+};
+const stiliBtn = [...document.querySelectorAll('#stili-elenco button')], menuStili = $('stili'), stileBtn = $('stile-btn'), regola = $('stili-regola'), iniziali = $('stili-iniziali');
+const valori = (() => { let v = {}; try { v = JSON.parse(localStorage.getItem('venezia-stili') ?? '{}') ?? {}; } catch {}
+  const o = {}; for (const [nome, s] of Object.entries(STILI)) o[nome] = s.p.map(([, parte], i) => { const x = Number(v?.[nome]?.[i]); return Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : parte; }); return o; })();
+const fattoStile = () => new ShaderPass({ uniforms: { tDiffuse: { value: null }, uPasso: { value: new THREE.Vector2(1 / 1600, 1 / 900) }, uStile: { value: 0 }, uTempo: { value: 0 }, uFuoco: { value: 0.5 }, uP: { value: new THREE.Vector4() } },
   vertexShader: 'varying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform vec2 uPasso; uniform float uStile, uTempo, uFuoco; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform vec2 uPasso; uniform float uStile, uTempo, uFuoco; uniform vec4 uP; varying vec2 vUv;
     float chiaro(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
     float caso(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float rumore(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(caso(i), caso(i + vec2(1.0, 0.0)), f.x), mix(caso(i + vec2(0.0, 1.0)), caso(i + vec2(1.0, 1.0)), f.x), f.y); }
+    /* il contorno: quanto cambia la luce fra un punto e i suoi otto vicini, presi a «largo» punti di distanza */
+    float contorno(vec2 u, float largo) { vec2 p = uPasso * largo;
+      float a = chiaro(texture2D(tDiffuse, u + vec2(-p.x, -p.y)).rgb), b = chiaro(texture2D(tDiffuse, u + vec2(0.0, -p.y)).rgb), d = chiaro(texture2D(tDiffuse, u + vec2(p.x, -p.y)).rgb);
+      float e = chiaro(texture2D(tDiffuse, u + vec2(-p.x, 0.0)).rgb), f = chiaro(texture2D(tDiffuse, u + vec2(p.x, 0.0)).rgb);
+      float g = chiaro(texture2D(tDiffuse, u + vec2(-p.x, p.y)).rgb), h = chiaro(texture2D(tDiffuse, u + vec2(0.0, p.y)).rgb), k = chiaro(texture2D(tDiffuse, u + vec2(p.x, p.y)).rgb);
+      float gx = (d + 2.0 * f + k) - (a + 2.0 * e + g), gy = (g + 2.0 * h + k) - (a + 2.0 * b + d); return sqrt(gx * gx + gy * gy); }
     void main() {
       vec3 c = texture2D(tDiffuse, vUv).rgb; vec2 dalCentro = (vUv - 0.5) * vec2(1.1, 1.0);
+      float lato = uPasso.y / uPasso.x, scala = max(0.6, 1.0 / (uPasso.y * 900.0)); /* larghezza su altezza; quanto è fitto lo schermo rispetto a uno alto 900 punti */
+      vec2 q = vec2(vUv.x * lato, vUv.y);
       if (uStile < 1.5) {
         /* diorama: più lontano dalla fascia a fuoco, più sfocato (sedici letture a spirale); poi colori pieni e un po' di contrasto */
-        float fuori = smoothstep(0.07, 0.42, abs(vUv.y - uFuoco)), raggio = fuori * fuori * 0.013;
-        if (raggio > 0.0004) { vec2 r = vec2(raggio * uPasso.x / uPasso.y, raggio); vec3 s = c;
+        float orlo = 0.02 + 0.18 * uP.y, fuori = smoothstep(orlo, orlo + 0.35, abs(vUv.y - uFuoco)), raggio = fuori * fuori * 0.026 * uP.x;
+        if (raggio > 0.0004) { vec2 r = vec2(raggio / lato, raggio); vec3 s = c;
           for (int i = 1; i <= 16; i++) { float a = float(i) * 2.39996, d = sqrt(float(i) / 16.0); s += texture2D(tDiffuse, vUv + vec2(cos(a), sin(a)) * d * r).rgb; }
           c = s / 17.0; }
-        c = mix(vec3(chiaro(c)), c, 1.45); c = (c - 0.5) * 1.12 + 0.525;
+        c = mix(vec3(chiaro(c)), c, 1.0 + 0.9 * uP.w); c = (c - 0.5) * 1.12 + 0.525;
         c *= 1.0 - 0.28 * smoothstep(0.35, 0.8, length(dalCentro));
       } else if (uStile < 3.5) {
-        /* china: il contorno è dove la luce cambia in fretta fra un punto e i suoi vicini */
-        vec2 p = uPasso;
-        float a = chiaro(texture2D(tDiffuse, vUv + vec2(-p.x, -p.y)).rgb), b = chiaro(texture2D(tDiffuse, vUv + vec2(0.0, -p.y)).rgb), d = chiaro(texture2D(tDiffuse, vUv + vec2(p.x, -p.y)).rgb);
-        float e = chiaro(texture2D(tDiffuse, vUv + vec2(-p.x, 0.0)).rgb), f = chiaro(texture2D(tDiffuse, vUv + vec2(p.x, 0.0)).rgb);
-        float g = chiaro(texture2D(tDiffuse, vUv + vec2(-p.x, p.y)).rgb), h = chiaro(texture2D(tDiffuse, vUv + vec2(0.0, p.y)).rgb), k = chiaro(texture2D(tDiffuse, vUv + vec2(p.x, p.y)).rgb);
-        float gx = (d + 2.0 * f + k) - (a + 2.0 * e + g), gy = (g + 2.0 * h + k) - (a + 2.0 * b + d), bordo = sqrt(gx * gx + gy * gy);
-        /* le tinte: la luce a pochi gradini (il colore resta quello), poi stemperate e lavate sulla carta */
-        float l = chiaro(c), gradino = (floor(l * 6.0) + 0.5 + 0.5 * smoothstep(0.35, 0.65, fract(l * 6.0)) - 0.25) / 6.0;
-        c *= gradino / max(l, 0.03); c = mix(vec3(chiaro(c)), c, 0.82);
+        /* china: il contorno, poi le tinte: la luce a pochi gradini (il colore resta quello), stemperate e lavate sulla carta */
+        float bordo = contorno(vUv, (0.75 + 2.25 * uP.y) * scala), soglia = mix(0.45, 0.08, uP.x), n = floor(3.5 + 7.0 * uP.z);
+        float l = chiaro(c), gradino = (floor(l * n) + 0.25 + 0.5 * smoothstep(0.35, 0.65, fract(l * n))) / n;
+        c *= gradino / max(l, 0.03); c = mix(vec3(chiaro(c)), c, 1.3 * uP.w);
         c = mix(c, vec3(0.95, 0.92, 0.85), 0.26) * (0.975 + 0.025 * caso(floor(vUv / uPasso / 2.0)));
-        c = mix(c, vec3(0.15, 0.13, 0.12), smoothstep(0.24, 0.62, bordo) * 0.86);
-      } else {
+        c = mix(c, vec3(0.15, 0.13, 0.12), smoothstep(soglia, soglia + 0.38, bordo) * 0.86);
+      } else if (uStile < 4.5) {
         /* cartolina: seppia sbiadita, grana che si muove appena, bordi scuri */
-        float l = chiaro(c); c = mix(c, vec3(l) * vec3(1.08, 0.93, 0.72), 0.88);
-        c = c * 0.84 + vec3(0.10, 0.085, 0.06);
-        c += (caso(floor(vUv / uPasso / 1.5) + floor(uTempo * 12.0) * 7.3) - 0.5) * 0.075;
-        c *= 1.0 - 0.62 * smoothstep(0.32, 0.82, length(dalCentro));
+        float l = chiaro(c); c = mix(c, vec3(l) * vec3(1.08, 0.93, 0.72), uP.x);
+        c = c * (1.0 - 0.32 * uP.w) + vec3(0.20, 0.17, 0.12) * uP.w;
+        c += (caso(floor(vUv / uPasso / 1.5) + floor(uTempo * 12.0) * 7.3) - 0.5) * 0.2 * uP.y;
+        c *= 1.0 - uP.z * smoothstep(0.32, 0.82, length(dalCentro));
+      } else if (uStile < 5.5) {
+        /* acquerello: il foglio è un po' mosso (la sbavatura), il colore è la media dei vicini che gli somigliano (macchie che non passano
+           i bordi), il pigmento si raccoglie agli orli delle macchie; sotto si vede la carta, con la sua grana */
+        vec2 u = vUv + (vec2(rumore(q * 46.0), rumore(q * 46.0 + 19.7)) - 0.5) * vec2(1.0 / lato, 1.0) * 0.011 * uP.y;
+        float r = 0.0025 + 0.011 * uP.x, w = 1.0; vec3 c0 = texture2D(tDiffuse, u).rgb, s = c0;
+        for (int i = 1; i <= 12; i++) { float a = float(i) * 2.39996, d = sqrt(float(i) / 12.0); vec3 t = texture2D(tDiffuse, u + vec2(cos(a) / lato, sin(a)) * d * r).rgb, df = t - c0;
+          float k = 1.0 / (1.0 + 28.0 * dot(df, df)); s += t * k; w += k; }
+        c = s / w;
+        float orlo = smoothstep(0.10, 0.55, contorno(u, (1.5 + 3.0 * uP.x) * scala));
+        c = mix(vec3(chiaro(c)), c, 0.7 + 0.9 * uP.w); c = mix(c, vec3(1.0), 0.16); c *= 1.0 - 0.24 * orlo;
+        float grana = rumore(q * 520.0) * 0.6 + rumore(q * 1300.0) * 0.4, nuvola = rumore(q * 7.0);
+        c *= 1.0 - uP.z * (0.30 * (grana - 0.35) + 0.14 * (nuvola - 0.5)); c *= vec3(1.0, 0.985, 0.95);
+      } else if (uStile < 6.5) {
+        /* fumetto: tinte piatte (la luce a quattro gradini), poi il retino: una griglia di puntini girata di 45 gradi, e più è scuro più
+           il puntino è grosso; sopra, il contorno nero */
+        float bordo = contorno(vUv, (1.0 + 1.6 * uP.z) * scala), l = chiaro(c);
+        c = mix(vec3(l), c, 0.8 + 1.2 * uP.w); c = clamp(c * ((floor(l * 4.0) + 0.9) / 4.0) / max(l, 0.04), 0.0, 1.0);
+        float cella = (3.0 + 12.0 * uP.x) * scala, fin = mix(0.22, 0.95, uP.y), ombra = clamp((fin - l) / fin, 0.0, 1.0), raggio = 0.66 * sqrt(ombra);
+        vec2 px = vUv / uPasso, f = fract(vec2(px.x + px.y, px.x - px.y) * 0.7071 / cella) - 0.5;
+        float punto = raggio > 0.02 ? 1.0 - smoothstep(raggio - 0.08, raggio + 0.08, length(f)) : 0.0;
+        c = mix(c, c * 0.5, punto);
+        c = mix(c, vec3(0.06, 0.05, 0.07), smoothstep(0.22, 0.55, bordo) * smoothstep(0.0, 0.25, uP.z));
+      } else {
+        /* progetto tecnico: il fondo blu (appena più chiaro dove la scena è chiara), la quadrettatura (maglie piccole e, ogni cinque, una
+           linea più marcata), e sopra i contorni in bianco */
+        float bordo = contorno(vUv, (1.0 + 2.0 * uP.y) * scala), soglia = mix(0.30, 0.04, uP.x), linea = smoothstep(soglia, soglia + 0.3, bordo), l = chiaro(c);
+        vec3 fondo = mix(vec3(0.12, 0.36, 0.68), vec3(0.03, 0.08, 0.20), uP.w) * (0.86 + 0.3 * l);
+        vec2 m = q * 34.0, a1 = abs(fract(m) - 0.5), a5 = abs(fract(m / 5.0) - 0.5); float sottile = 34.0 * uPasso.y * 1.4 * scala;
+        float g1 = 1.0 - smoothstep(0.0, sottile, 0.5 - max(a1.x, a1.y)), g5 = 1.0 - smoothstep(0.0, sottile * 0.32, 0.5 - max(a5.x, a5.y));
+        fondo += vec3(0.75, 0.85, 1.0) * (0.07 * g1 + 0.16 * g5) * uP.z * 1.6;
+        c = mix(fondo, vec3(0.92, 0.96, 1.0), linea * 0.95);
+        c *= 0.96 + 0.08 * rumore(q * 300.0); c *= 1.0 - 0.35 * smoothstep(0.4, 0.85, length(dalCentro));
       }
       gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
     }` });
-function impostaStile(nome) {
+// i valori dei cursori, portati dove servono: al passaggio (uP) o, per il plastico, ai materiali (quanto gesso, di che tinta, quanto disegno resta)
+function applicaValori() { const v = valori[stile], g = materiali.uniformi;
+  if (passoStile) passoStile.uniforms.uP.value.set(v[0] ?? 0, v[1] ?? 0, v[2] ?? 0, v[3] ?? 0);
+  if (stile === 'plastico') { const t = v[1]; g.uGesso.value = 0.3 + 0.7 * v[0]; g.uGessoP.value.set(0.86 + 0.08 * t, 0.89 - 0.01 * t, 0.93 - 0.15 * t, v[2]); } else g.uGesso.value = 0; }
+function scriviValori() { try { localStorage.setItem('venezia-stili', JSON.stringify(valori)); } catch {} }
+function regolaStile(nome, i, x, scrivi = true) { if (!(nome in STILI) || !(i in valori[nome])) return; valori[nome][i] = Math.min(1, Math.max(0, +x || 0)); if (nome === stile) applicaValori(); if (scrivi) scriviValori(); }
+function disegnaCursori() { const s = STILI[stile]; regola.textContent = ''; regola.hidden = iniziali.hidden = !s.p.length;
+  s.p.forEach(([nome], i) => { const l = document.createElement('label'), t = document.createElement('span'), c = document.createElement('input');
+    t.textContent = nome; c.type = 'range'; c.min = 0; c.max = 100; c.step = 1; c.value = Math.round(valori[stile][i] * 100);
+    c.addEventListener('input', () => regolaStile(stile, i, c.value / 100, false)); c.addEventListener('change', scriviValori); l.append(t, c); regola.append(l); }); }
+function impostaStile(nome, con) {
   if (!(nome in STILI)) nome = 'normale';
-  stile = nome; materiali.uniformi.uGesso.value = nome === 'plastico' ? 1 : 0;
-  const post = nome === 'diorama' || nome === 'china' || nome === 'cartolina';
+  stile = nome; const post = !!STILI[nome].post;
+  if (con) STILI[nome].p.forEach(([etichetta], i) => { const x = Array.isArray(con) ? con[i] : con[etichetta]; if (x !== undefined) valori[nome][i] = Math.min(1, Math.max(0, +x || 0)); });
   if (post && !passoStile) { passoStile = fattoStile();
     if (compositore) compositore.addPass(passoStile); /* dopo il passaggio d'uscita: lavora sull'immagine già pronta per lo schermo */
     else { const mezzi = renderer.extensions.has('EXT_color_buffer_half_float') || renderer.extensions.has('EXT_color_buffer_float');
       compositoreLeggero = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: mezzi ? THREE.HalfFloatType : THREE.UnsignedByteType }));
       compositoreLeggero.addPass(new RenderPass(scene, camera)); compositoreLeggero.addPass(new OutputPass()); compositoreLeggero.addPass(passoStile); } }
-  if (passoStile) { passoStile.enabled = post; passoStile.uniforms.uStile.value = STILI[nome]; }
+  if (passoStile) { passoStile.enabled = post; passoStile.uniforms.uStile.value = STILI[nome].n; }
+  applicaValori(); disegnaCursori();
   for (const b of stiliBtn) b.setAttribute('aria-checked', String(b.dataset.stile === nome));
   stileBtn.setAttribute('aria-pressed', String(nome !== 'normale'));
   misura();
 }
+// il pannello resta aperto mentre ci si muove nella scena, così si regola guardando: lo chiudono il pulsante «Stile», la crocetta ed Esc
 const apriStili = si => { menuStili.hidden = !si; stileBtn.setAttribute('aria-expanded', String(si)); };
 stileBtn.addEventListener('click', e => { apriStili(menuStili.hidden); e.currentTarget.blur(); });
-for (const b of stiliBtn) b.addEventListener('click', () => { impostaStile(b.dataset.stile); apriStili(false); });
-addEventListener('pointerdown', e => { if (!menuStili.hidden && e.target instanceof Element && !e.target.closest('#stili, #stile-btn')) apriStili(false); });
+$('chiudi-stili').addEventListener('click', () => apriStili(false));
+for (const b of stiliBtn) b.addEventListener('click', () => impostaStile(b.dataset.stile));
+iniziali.addEventListener('click', () => { valori[stile] = STILI[stile].p.map(([, parte]) => parte); applicaValori(); disegnaCursori(); scriviValori(); });
 addEventListener('keydown', e => { if (e.code === 'Escape') apriStili(false); });
 if (par.get('stile')) impostaStile(par.get('stile'));
 
@@ -553,7 +620,7 @@ function quadro(tq) {
   if (acqua) { acqua.aggiorna(dt, vita.tempo.value); scie?.aggiorna(dt, camera, barca); acquaAlta?.aggiorna(dt); if (!acquaAlta?.rifletti(renderer, scene, camera)) acqua.rifletti(renderer, scene, camera); }
   { const comp = compositore ?? compositoreLeggero, conPost = !!passoStile?.enabled; /* uno stile che lavora sull'immagine passa dal compositore anche senza occlusione */
     if (comp && (conAO || conPost)) { if (passoAO) { passoAO.enabled = conAO; if (conAO) passoAO.updateGtaoMaterial({ radius: dentro ? 1.7 : THREE.MathUtils.clamp(dist * 0.011, 2, 16) }); }
-      if (conPost) { passoStile.uniforms.uTempo.value = ora * 0.001; passoStile.uniforms.uFuoco.value = dentro ? 0.44 : 0.5; } comp.render(dt); }
+      if (conPost) { passoStile.uniforms.uTempo.value = ora * 0.001; passoStile.uniforms.uFuoco.value = 0.25 + 0.5 * valori.diorama[2] - (dentro ? 0.06 : 0); } comp.render(dt); }
     else renderer.render(scene, camera); }
   etichette(innerWidth, innerHeight);
   quadri++; if (ora - tQuadri > 500) { fps = quadri * 1000 / (ora - tQuadri); quadri = 0; tQuadri = ora; cruscotto();
@@ -586,4 +653,4 @@ function cruscotto() {
   for (const o of spenti) o.visible = false;
   const una = () => { const t = immagini.pop(); if (!t) return; try { renderer.initTexture(t); } catch {} setTimeout(una, 40); }; setTimeout(una, 600); }
 quadro();
-window.__venezia = { THREE, scene, camera, controlli, tessere, renderer, vola, quota, piedi, bici, barca, drone, acqua, verde: verde3d, get folla() { return folla; }, get luoghiFatti() { return luoghiFatti; }, vita, vivi, suoni, materiali, cambiaModo, impostaModo, get modo() { return modo; }, schedaGrafica, vicini, modelli, compositore, passoAO, set occlusione(v) { conAO = v && !!compositore; provataAO = true; lenti = -1e6; misura(); }, get occlusione() { return conAO; }, tasti, luoghi: indice.monumenti, stile: impostaStile, get stileOra() { return stile; }, mostraComandi, ora: v => { cursore.value = v; mostraOra(); }, Q };
+window.__venezia = { THREE, scene, camera, controlli, tessere, renderer, vola, quota, piedi, bici, barca, drone, acqua, verde: verde3d, get folla() { return folla; }, get luoghiFatti() { return luoghiFatti; }, vita, vivi, suoni, materiali, cambiaModo, impostaModo, get modo() { return modo; }, schedaGrafica, vicini, modelli, compositore, passoAO, set occlusione(v) { conAO = v && !!compositore; provataAO = true; lenti = -1e6; misura(); }, get occlusione() { return conAO; }, tasti, luoghi: indice.monumenti, stile: impostaStile, regolaStile, get stileOra() { return stile; }, get stiliValori() { return valori; }, mostraComandi, ora: v => { cursore.value = v; mostraOra(); }, Q };

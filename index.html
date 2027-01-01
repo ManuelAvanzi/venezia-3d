@@ -88,12 +88,20 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--cotto); out
 #misure span { color: var(--tenue); }
 #misure b { font-weight: 600; font-variant-numeric: tabular-nums; }
 #comandi-btn { display: flex; align-items: center; padding: 7px 8px; }
-#stili { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 58px); display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 16px; background: #f4f0e7f2; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 4px 18px #00000026; font-size: 14px; z-index: 6; }
+#stili { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 58px); width: 292px; max-width: calc(100vw - 28px); padding: 12px 14px 13px; border-radius: 18px; background: #f4f0e7f2; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 4px 18px #00000026; font-size: 14px; z-index: 6; }
 #stili[hidden] { display: none; }
-#stili button { display: flex; align-items: center; gap: 9px; border: 0; border-radius: 11px; padding: 7px 14px 7px 10px; background: none; text-align: left; white-space: nowrap; }
-#stili button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--tenue); flex: none; }
-#stili button[aria-checked=true] { background: #ffffffb0; font-weight: 600; } #stili button[aria-checked=true]::before { background: var(--cotto); border-color: var(--cotto); }
-#stili button:hover { background: #fff; }
+#stili header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+#stili h2 { margin: 0; font: 600 17px/1.2 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+#chiudi-stili { display: flex; border: 1px solid var(--orlo); border-radius: 50%; padding: 6px; background: #ffffff8c; } #chiudi-stili:hover { background: #fff; }
+#stili-elenco { display: flex; flex-wrap: wrap; gap: 5px; }
+#stili-elenco button { border: 1px solid var(--orlo); border-radius: 999px; padding: 5px 11px; background: #ffffff8c; white-space: nowrap; }
+#stili-elenco button:hover { background: #fff; }
+#stili-elenco button[aria-checked=true] { background: var(--cotto); border-color: var(--cotto); color: #fff; font-weight: 600; }
+#stili-regola { display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; align-items: center; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--orlo); }
+#stili-regola[hidden], #stili-iniziali[hidden] { display: none; }
+#stili-regola label { display: contents; } #stili-regola span { color: var(--inchiostro); }
+#stili-regola input[type=range] { width: 100%; min-width: 0; accent-color: var(--cotto); }
+#stili-iniziali { margin-top: 11px; border: 1px solid var(--orlo); border-radius: 999px; padding: 5px 12px; background: #ffffff8c; font-size: 13px; } #stili-iniziali:hover { background: #fff; }
 #comandi { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: min(430px, calc(100vw - 32px)); padding: 14px 18px 15px; border-radius: 18px; background: #f4f0e7f2; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 26px #00000038; font-size: 14px; z-index: 6; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
 #comandi[hidden] { display: none; }
 .pronto #comandi.su { opacity: 1; pointer-events: auto; }
@@ -131,7 +139,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--cotto); out
   .barra label { flex: 1; min-width: 0; } .barra input[type=range] { flex: 1; min-width: 56px; width: auto; }
   .leva { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 112px); }
   #misure-btn { display: none; }
-  #stili { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 112px); }
+  #stili { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 112px); padding: 10px 12px 11px; font-size: 13.5px; } #stili-regola { gap: 4px 10px; margin-top: 9px; padding-top: 8px; }
   #comandi { top: 44%; font-size: 13.5px; }
   #modi button { padding: 6px 10px; } #modi button span { display: none; }
   .drone #fonti { display: none; }
@@ -170,13 +178,21 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--cotto); out
   <button id="comandi-btn" type="button" aria-label="Comandi" title="Comandi"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.4 5.700a2.700 2.700 0 1 1 4.100 2.300c-.9.600-1.500 1.100-1.500 2.200"/><path d="M8 13.200v.1"/></svg></button>
   <button id="misure-btn" type="button" aria-pressed="false">Misure</button>
 </div>
-<div id="stili" role="menu" aria-label="Stile visivo" hidden>
-  <button type="button" role="menuitemradio" aria-checked="true" data-stile="normale">Normale</button>
-  <button type="button" role="menuitemradio" aria-checked="false" data-stile="diorama">Diorama</button>
-  <button type="button" role="menuitemradio" aria-checked="false" data-stile="plastico">Plastico bianco</button>
-  <button type="button" role="menuitemradio" aria-checked="false" data-stile="china">Disegno a china</button>
-  <button type="button" role="menuitemradio" aria-checked="false" data-stile="cartolina">Cartolina d'epoca</button>
-</div>
+<aside id="stili" aria-label="Stile visivo" hidden>
+  <header><h2>Stile</h2><button id="chiudi-stili" type="button" aria-label="Chiudi il pannello degli stili"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></header>
+  <div id="stili-elenco" role="radiogroup" aria-label="Stile">
+    <button type="button" role="radio" aria-checked="true" data-stile="normale">Normale</button>
+    <button type="button" role="radio" aria-checked="false" data-stile="diorama">Diorama</button>
+    <button type="button" role="radio" aria-checked="false" data-stile="plastico">Plastico bianco</button>
+    <button type="button" role="radio" aria-checked="false" data-stile="china">Disegno a china</button>
+    <button type="button" role="radio" aria-checked="false" data-stile="acquerello">Acquerello</button>
+    <button type="button" role="radio" aria-checked="false" data-stile="fumetto">Fumetto a retino</button>
+    <button type="button" role="radio" aria-checked="false" data-stile="progetto">Progetto tecnico</button>
+    <button type="button" role="radio" aria-checked="false" data-stile="cartolina">Cartolina d'epoca</button>
+  </div>
+  <div id="stili-regola" hidden></div>
+  <button id="stili-iniziali" type="button" hidden>Valori iniziali</button>
+</aside>
 <aside id="comandi" aria-label="Comandi" aria-live="polite" hidden>
   <header><h2 id="comandi-titolo"></h2><button id="chiudi-comandi" type="button" aria-label="Chiudi i comandi"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></header>
   <div id="comandi-corpo"></div>
