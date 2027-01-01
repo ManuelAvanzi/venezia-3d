@@ -56,7 +56,7 @@ export function pianoDi(t, LATO) {
   c.fillStyle = '#f00'; riempi(13); c.fillStyle = '#000'; riempi(6);
   c.globalCompositeOperation = 'lighter'; c.fillStyle = c.strokeStyle = '#0f0'; riempi(14); c.lineCap = 'butt'; c.lineJoin = 'round';
   for (const o of t.o ?? []) { const r = o[2]; c.beginPath(); c.moveTo(r[0] / 10, r[1] / 10); for (let k = 2; k < r.length; k += 2) c.lineTo(r[k] / 10, r[k + 1] / 10); c.lineWidth = Math.max(2, o[0] / 10); c.stroke(); }
-  const d = c.getImageData(0, 0, n, n).data, g = new Uint8Array(n * n);
+  const d = c.getImageData(0, 0, n, n).data, g = new Uint8Array(n * n), vano = new Uint8Array(n * n); /* vano: sotto l'arco di un ponte, a che quota sta la pietra (decimetri); 0 dove non c'è un arco da passare */
   for (let k = 0; k < g.length; k++) g[k] = d[k * 4] > 127 ? 10 : d[k * 4 + 1] > 127 ? 9 : 0;
   // Una seconda mano, solo per ciò che sta sull'acqua e lascia passare le barche:
   //  - rosso: i ponticelli senza sagoma (pontili di genere 3);
@@ -78,7 +78,10 @@ export function pianoDi(t, LATO) {
     for (let j = Math.max(0, Math.floor(z0)); j <= Math.min(n - 1, Math.floor(z1)); j++) for (let i = Math.max(0, Math.floor(x0)); i <= Math.min(n - 1, Math.floor(x1)); i++) {
       const x = i + 0.5, z = j + 0.5; if (!nelPoligono(x, z, P.r) && !(stretto && orlo(x, z))) continue;
       const k = j * n + i, prima = g[k], acqua = prima === 0 || (prima & 128) !== 0;
-      g[k] = Math.max(prima & 127, Math.min(127, Math.round(quotaIn(P, x, z) * 10))) | (acqua && sottoIn(P, x, z) >= 1.3 ? 128 : 0); } }
+      const sotto = sottoIn(P, x, z), passa = acqua && sotto >= 1.3;
+      g[k] = Math.max(prima & 127, Math.min(127, Math.round(quotaIn(P, x, z) * 10))) | (passa ? 128 : 0);
+      vano[k] = passa ? Math.min(vano[k] || 255, Math.min(255, Math.floor(sotto * 10))) : 0; } }
+  t.vano = vano;
   return g;
 }
 

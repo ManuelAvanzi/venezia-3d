@@ -934,7 +934,7 @@ onmessage = async ({ data: m }) => {
       for (const g of [out.edifici, out.terreno, out.vie]) for (const k in g) passa.push(g[k].buffer);
       passa.push(out.alberi.buffer, out.urti.buffer);
       out.tetti = tettiDi(t, ox, oz); passa.push(out.tetti.buffer); // per il drone
-      out.piano = t.piano.slice(); out.ormeggi = ormeggi(t, ox, oz, rnd, t.piano, LATO, m.poca); passa.push(out.piano.buffer, out.ormeggi.buffer); // dove si cammina e dove si naviga; le barche legate alle rive
+      out.piano = t.piano.slice(); out.ormeggi = ormeggi(t, ox, oz, rnd, t.piano, LATO, m.poca); passa.push(out.piano.buffer, out.ormeggi.buffer); if (t.vano) { out.vano = t.vano.slice(); passa.push(out.vano.buffer); } // dove si cammina e dove si naviga; le barche legate alle rive
       if (!m.poca) { const vd = verde(t, ox, oz, impronte, S, out.vie); out.verde = vd.piante; out.prati = vd.prati; passa.push(vd.piante.buffer, vd.prati.buffer); }
     }
     out.suolo = disegnoLaguna(t, m.px, LATO, t.lastre, ox, oz, dipingiPiazze); passa.push(out.suolo);

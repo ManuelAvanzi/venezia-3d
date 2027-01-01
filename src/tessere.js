@@ -118,6 +118,7 @@ export class Tessere {
     s.setIndex(new THREE.BufferAttribute(d.terreno.ind, 1)); sfera(s, d.terreno.pos);
     const terreno = new THREE.Mesh(s, this.materiali.suolo(tex)); terreno.receiveShadow = true; g.add(terreno);
     t.piano = d.piano ?? null; // dove si cammina e dove si naviga, metro per metro
+    t.vano = d.vano ?? null; // sotto gli archi dei ponti: la quota della pietra, per chi vola
     if (t.piano && !t.piano.some(v => v)) terreno.visible = false; // tutta acqua: il suolo non serve
     const n = d.alberi.length / 5;
     if (n && this.fotoAlberi) { const a = this.fotoAlberi.crea(d.alberi); g.add(a); t.alberi = a; }
@@ -154,7 +155,7 @@ export class Tessere {
   }
 
   togli(t) {
-    this.onTogli?.(t); t.tetti = null; t.piano = null; this.vita.esce(t.i + '_' + t.j); this.vita.butta(t.ferme);
+    this.onTogli?.(t); t.tetti = null; t.piano = null; t.vano = null; this.vita.esce(t.i + '_' + t.j); this.vita.butta(t.ferme);
     t.verdeDati = t.pratiDati = null;
     this.scene.remove(t.gruppo); if (t.insegne) { t.insegne.geometry.dispose(); t.insegne.material.map.image.close?.(); t.insegne.material.map.dispose(); t.insegne.material.dispose(); } t.tende?.geometry.dispose(); t.geoEdifici?.dispose(); t.terreno.geometry.dispose(); t.terreno.material.dispose(); t.tex.image.close?.(); t.tex.dispose(); if (t.alberi?.userData.foto) t.alberi.geometry.dispose(); t.alberi?.dispose(); t.matEdifici?.dispose(); t.foto?.image.close?.(); t.foto?.dispose();
     this.pronte--; this.edifici -= t.quanti;
@@ -172,6 +173,8 @@ export class Tessere {
   // la griglia del suolo: 0 acqua, da 1 a 127 la quota di calpestio in decimetri, più 128 se sotto passa una barca (l'arco di un ponte); -1 se la tessera non c'è ancora
   cella(x, z) { const n = this.lato, i = Math.floor(x / n), j = Math.floor(z / n), g = this.mappa.get(i + '_' + j)?.piano; if (!g) return -1; return g[Math.min(n - 1, Math.max(0, Math.floor(z - j * n))) * n + Math.min(n - 1, Math.max(0, Math.floor(x - i * n)))]; }
   calpestabile(x, z) { const v = this.cella(x, z); return v < 0 || (v & 127) > 0; }
+  // sotto l'arco di un ponte: a che quota sta la pietra, in metri; 0 dove non c'è un arco sotto cui passare
+  sottoArco(x, z) { const n = this.lato, i = Math.floor(x / n), j = Math.floor(z / n), g = this.mappa.get(i + '_' + j)?.vano; if (!g) return 0; return g[Math.min(n - 1, Math.max(0, Math.floor(z - j * n))) * n + Math.min(n - 1, Math.max(0, Math.floor(x - i * n)))] * 0.1; }
   navigabile(x, z) { const v = this.cella(x, z); return v < 0 || v === 0 || (v & 128) !== 0; }
   // la quota di chi cammina, in metri, ammorbidita fra una cella e l'altra (sui ponti); 0 sull'acqua aperta
   piano(x, z) {

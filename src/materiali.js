@@ -24,7 +24,7 @@ export function creaMateriali({ anisotropia, rilievo, leggero = false, facciate 
     });
     if (rilievo) carica.load(`/venezia-3d/tex/${file}_nor_gl.jpg`, t => { U['n' + K].value = posa(t); });
   }
-  U.uRilievo = { value: rilievo ? 1 : 0 }; U.uSera = { value: 0 }; U.uNotte = { value: 0 }; U.uFaro = { value: 0 }; U.uGesso = { value: 0 }; U.uGessoP = { value: new THREE.Vector4(0.90, 0.88, 0.84, 0.5) }; /* tinta del gesso e quanto resta del disegno */ U.uGiorno = { value: 1 }; U.uVicinoAuto = { value: new THREE.Vector3() }; U.uVicinoAlberi = { value: new THREE.Vector3() }; U.uCielo = { value: new THREE.Color(1, 1, 1) }; U.uVersoSole = { value: new THREE.Vector3(0.45, 0.7, 0.55) }; /* da dove arriva la luce, nel mondo: la pagina ci mette il suo vettore */
+  U.uRilievo = { value: rilievo ? 1 : 0 }; U.uSera = { value: 0 }; U.uNotte = { value: 0 }; U.uFaro = { value: 0 }; U.uGiorno = { value: 1 }; U.uVicinoAuto = { value: new THREE.Vector3() }; U.uVicinoAlberi = { value: new THREE.Vector3() }; U.uCielo = { value: new THREE.Color(1, 1, 1) }; U.uVersoSole = { value: new THREE.Vector3(0.45, 0.7, 0.55) }; /* da dove arriva la luce, nel mondo: la pagina ci mette il suo vettore */
   const cieloVero = !!cielo && !leggero; if (cieloVero) Object.assign(U, { tCieloG: cielo.tGiorno, tCieloS: cielo.tSera, uSoleC: cielo.uSole, uMistoC: cielo.uMisto, uLuceC: cielo.uLuce, uNotteC: cielo.uNotte }); // uVicino*: (x, z, raggio) attorno a cui stanno i modelli veri
 
   // l'atlante delle facciate: 32 fotografie di finestre, porte e botteghe (8 colonne per 4 righe); nell'alfa: 255 muro, 160 oggetto, 64 vetro
@@ -53,7 +53,7 @@ export function creaMateriali({ anisotropia, rilievo, leggero = false, facciate 
   const preparaEdifici = (sh, propri) => {
     Object.assign(sh.uniforms, U, propri);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 muro;\nvarying vec4 vMuro;\nvarying vec2 vMondo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMuro = muro; vMondo = position.xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vMuro;\nvarying vec2 vMondo;\nuniform sampler2D tFoto, tFacciate; uniform vec4 uFoto; uniform float uSera, uFacciate, uGesso; uniform vec4 uGessoP; uniform vec3 uCielo, uVersoSole;' + (cieloVero ? `
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vMuro;\nvarying vec2 vMondo;\nuniform sampler2D tFoto, tFacciate; uniform vec4 uFoto; uniform float uSera, uFacciate; uniform vec3 uCielo, uVersoSole;' + (cieloVero ? `
 #define CIELO_VERO
 uniform sampler2D tCieloG, tCieloS; uniform vec3 uSoleC; uniform float uMistoC, uLuceC, uNotteC;
 vec3 cieloVerso(vec3 d) { // lo stesso cielo della cupola, guardato lungo una direzione del mondo
@@ -252,7 +252,6 @@ vec3 cieloVerso(vec3 d) { // lo stesso cielo della cupola, guardato lungo una di
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.1, lucido);')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       totalEmissiveRadiance += luceC * accesa * uSera * 1.6 + cieloR * specchio;
-      diffuseColor.rgb = mix(diffuseColor.rgb, uGessoP.rgb * (1.0 - 0.68 * uGessoP.a + uGessoP.a * dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), uGesso); /* lo stile «plastico bianco»: tutto di gesso, resta solo un'ombra del disegno */
       { /* la sera ai piedi dei muri: la luce calda di lanterne e vetrine, a pozze lungo la via, che si perde salendo */
         float drittoS = 1.0 - smoothstep(0.25, 0.6, abs(inverseTransformDirection(normalize(vNormal), viewMatrix).y));
         float pozzaS = 0.5 + 0.5 * cos(vMuro.x * 0.52 + vMuro.w * 0.37); pozzaS = 0.42 + 0.58 * pozzaS * pozzaS;
@@ -274,7 +273,7 @@ vec3 cieloVerso(vec3 d) { // lo stesso cielo della cupola, guardato lungo una di
   const preparaSuolo = sh => {
     Object.assign(sh.uniforms, U); sh.uniforms.uSeraSuolo = U.uSera;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vTerra;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTerra = position.xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vTerra;\nuniform float uSeraSuolo, uGesso; uniform vec4 uGessoP;' + COMUNE)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vTerra;\nuniform float uSeraSuolo;' + COMUNE)
       .replace('#include <map_fragment>', `#include <map_fragment>
       vec2 uvA = vTerra / 3.6, uvS = vTerra / 1.2, pendenzaM = vec2(0.0); float pesoA = 0.0, pesoS = 0.0;
       {
@@ -312,7 +311,6 @@ vec3 cieloVerso(vec3 d) { // lo stesso cielo della cupola, guardato lungo una di
       /* gli spigoli consumati dei masegni: la lastra scende verso la fuga, e la luce radente la disegna */
       if (uRilievo > 0.5 && dot(pendenzaM, pendenzaM) > 0.0001) normal = normalize(normal + (viewMatrix * vec4(pendenzaM.x, 0.0, pendenzaM.y, 0.0)).xyz * 0.38);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      diffuseColor.rgb = mix(diffuseColor.rgb, uGessoP.rgb * (1.0 - 0.68 * uGessoP.a + uGessoP.a * dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), uGesso); 
       /* la sera a terra: il chiarore diffuso delle luci della città, a chiazze larghe (le pozze sotto le lampade si sommano sopra) */
       totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.68, 0.40) * (uSeraSuolo * (0.10 + 0.12 * rumore(vTerra * 0.085 + 3.0)));`);
   };
@@ -325,7 +323,7 @@ vec3 cieloVerso(vec3 d) { // lo stesso cielo della cupola, guardato lungo una di
     if (!m || !m.isMeshStandardMaterial || m.transparent || m.metalness > 0.4 || m.userData.rifinito || m.userData.senzaGrana) return;
     m.userData.rifinito = true; const prima = m.onBeforeCompile, chiave = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { prima?.call(m, sh, r);
-      sh.uniforms.tIntonaco = U.tIntonaco; sh.uniforms.nIntonaco = U.nIntonaco; sh.uniforms.mIntonaco = U.mIntonaco; sh.uniforms.uRilievo = U.uRilievo; sh.uniforms.uFaro = U.uFaro; sh.uniforms.uGesso = U.uGesso; sh.uniforms.uGessoP = U.uGessoP;
+      sh.uniforms.tIntonaco = U.tIntonaco; sh.uniforms.nIntonaco = U.nIntonaco; sh.uniforms.mIntonaco = U.mIntonaco; sh.uniforms.uRilievo = U.uRilievo; sh.uniforms.uFaro = U.uFaro;
       const dichiara = /\btIntonaco\b/.test(sh.fragmentShader) ? '' : 'uniform sampler2D tIntonaco, nIntonaco; uniform vec3 mIntonaco; uniform float uRilievo;';
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPosLuogo;').replace('#include <project_vertex>', `#include <project_vertex>
       { vec4 pL = vec4(transformed, 1.0);
@@ -334,7 +332,7 @@ vec3 cieloVerso(vec3 d) { // lo stesso cielo della cupola, guardato lungo una di
         #endif
         vPosLuogo = (modelMatrix * pL).xyz; }`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vPosLuogo; uniform float uFaro, uGesso; uniform vec4 uGessoP; ${dichiara}
+      varying vec3 vPosLuogo; uniform float uFaro; ${dichiara}
       float casoL(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float rumoreL(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(casoL(i), casoL(i + vec2(1.0, 0.0)), f.x), mix(casoL(i + vec2(0.0, 1.0)), casoL(i + vec2(1.0, 1.0)), f.x), f.y); }`)
         .replace('#include <color_fragment>', `#include <color_fragment>
@@ -345,7 +343,6 @@ vec3 cieloVerso(vec3 d) { // lo stesso cielo della cupola, guardato lungo una di
         diffuseColor.rgb *= 0.93 + 0.14 * rumoreL(vec2(vPosLuogo.x + vPosLuogo.z, vPosLuogo.y * 1.7) * 0.23); /* il tempo: chiazze larghe */
       }`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      diffuseColor.rgb = mix(diffuseColor.rgb, uGessoP.rgb * (1.0 - 0.68 * uGessoP.a + uGessoP.a * dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), uGesso); 
       { /* la sera i monumenti sono illuminati dal basso: i fari scaldano i muri, accendono il sotto di cornici e archi, lasciano scuri i tetti,
            e la luce si perde salendo */
         float nyF = inverseTransformDirection(normalize(vNormal), viewMatrix).y;
